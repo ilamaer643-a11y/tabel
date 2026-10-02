@@ -158,7 +158,8 @@ button{font-family:inherit;color:inherit;background:none;border:none;cursor:poin
 .pvz-total{font-size:11px;color:var(--mut);width:100%}
 .pvz-total b{font:800 14px 'JetBrains Mono';color:var(--ink)}
 .emp{background:var(--panel);border:1px solid var(--line);border-radius:13px;
-  padding:12px;margin-top:10px;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:border-color .2s}
+  padding:12px;margin-top:10px;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:border-color .2s;
+  contain:layout style}
 .emp:hover{border-color:rgba(45,212,191,.4)}
 .emp-top{display:flex;justify-content:space-between;align-items:center;gap:7px;flex-wrap:wrap}
 .ename-wrap{display:flex;align-items:center;gap:5px}
@@ -182,7 +183,8 @@ button{font-family:inherit;color:inherit;background:none;border:none;cursor:poin
 
 .strip{display:flex;gap:5px;overflow-x:auto;padding:10px 2px;scroll-snap-type:x proximity;
   -webkit-overflow-scrolling:touch;scrollbar-width:none;-ms-overflow-style:none;margin-top:10px;
-  scroll-behavior:auto}
+  scroll-behavior:auto;
+  contain:layout style}
 .strip.no-scroll-behavior{scroll-behavior:auto!important}
 .strip::-webkit-scrollbar{display:none}
 
@@ -355,8 +357,8 @@ button{font-family:inherit;color:inherit;background:none;border:none;cursor:poin
 
 <main class="app">
   <section class="stats rv">
-    <div class="stat s-a"><span>К выплате 16-го</span><b id="st-mid">0 ₽</b></div>
-    <div class="stat s-g"><span>К выплате 1-го</span><b id="st-end">0 ₽</b></div>
+    <div class="stat s-a"><span>К выплате 16-го (неопл.)</span><b id="st-mid">0 ₽</b></div>
+    <div class="stat s-g"><span>К выплате 1-го (неопл.)</span><b id="st-end">0 ₽</b></div>
     <div class="stat s-b"><span>Общая за месяц</span><b id="st-total">0 ₽</b></div>
   </section>
 
@@ -373,16 +375,16 @@ button{font-family:inherit;color:inherit;background:none;border:none;cursor:poin
   <section class="rv" id="pvz-list"></section>
   <button class="addpvz rv" data-act="addpvz">＋ добавить ПВЗ</button>
 
-  <section class="rv"><h2 class="h2"> Выплаты</h2><div class="pay-grid" id="paygrid"></div></section>
+  <section class="rv"><h2 class="h2">💰 Выплаты (неоплаченные)</h2><div class="pay-grid" id="paygrid"></div></section>
 
   <footer class="foot rv">
     <div class="theme-switch">
       <button class="t-btn" data-act="theme" data-val="light" title="Светлая">☀️</button>
       <button class="t-btn" data-act="theme" data-val="dark" title="Тёмная">🌙</button>
-      <button class="t-btn" data-act="theme" data-val="system" title="Как в системе"></button>
+      <button class="t-btn" data-act="theme" data-val="system" title="Как в системе">📱</button>
     </div>
     <div class="fbtns">
-      <button class="mini" data-act="cloud-setup"> Облако</button>
+      <button class="mini" data-act="cloud-setup">⚙ Облако</button>
       <button class="mini" data-act="export">⬇ Экспорт</button>
       <button class="mini" data-act="importbtn">⬆ Импорт</button>
       <button class="mini danger" data-act="reset">⟲ Сбросить всё</button>
@@ -416,7 +418,7 @@ button{font-family:inherit;color:inherit;background:none;border:none;cursor:poin
     <label class="m-lbl">Тип действия</label>
     <div class="pen-type">
       <button class="pen-type-btn pen active" data-type="pen" onclick="setPenType('pen')">⚠️ Штраф</button>
-      <button class="pen-type-btn sub" data-type="sub" onclick="setPenType('sub')"> Подмена</button>
+      <button class="pen-type-btn sub" data-type="sub" onclick="setPenType('sub')">🔄 Подмена</button>
     </div>
     <div class="pen-fields" id="pen-fields-pen">
       <label class="m-lbl">Сумма штрафа, ₽ — пиши БЕЗ минуса</label>
@@ -449,13 +451,13 @@ button{font-family:inherit;color:inherit;background:none;border:none;cursor:poin
     </div>
     <div class="info-rows">
       <div class="info-row" id="ei-row-phone"><span>📞 Телефон</span><b id="ei-phone">—</b></div>
-      <div class="info-row" id="ei-row-bank"><span> Банк</span><b id="ei-bank">—</b></div>
+      <div class="info-row" id="ei-row-bank"><span>🏦 Банк</span><b id="ei-bank">—</b></div>
     </div>
     <div class="ei-hint" id="ei-hint">Поля пустые. Зажми имя сотрудника пальцем, чтобы вписать телефон и банк.</div>
     <div class="m-act">
       <button class="btn ghost" data-act="ei-edit">✎ Изменить</button>
       <button class="btn ghost" id="ei-copy" data-act="ei-copyphone">📋 Телефон</button>
-      <a class="btn primary" id="ei-call" href="#">📞 Позвонить</a>
+      <a class="btn primary" id="ei-call" href="#"> Позвонить</a>
     </div>
   </div>
 </div>
@@ -485,11 +487,12 @@ button{font-family:inherit;color:inherit;background:none;border:none;cursor:poin
       <div class="m-id-txt"><b id="pay-emp-name"></b><span id="pay-month"></span></div>
       <button class="mini" data-act="pay-close">✕</button>
     </div>
-    <div class="m-hint">Отметь смены которые хочешь оплатить:</div>
+    <div class="m-hint">Отметь смены для оплаты (галочку можно снять):</div>
     <div id="pay-shifts-list" style="max-height:50vh;overflow-y:auto;margin:10px 0"></div>
     <div class="m-act">
       <button class="btn ghost" data-act="pay-select-all">Выбрать все</button>
-      <button class="btn primary paid" data-act="pay-save">Отметить оплаченными</button>
+      <button class="btn ghost" data-act="pay-deselect-all">Снять все</button>
+      <button class="btn primary paid" data-act="pay-save">Сохранить</button>
     </div>
   </div>
 </div>
@@ -590,8 +593,12 @@ const empById=id=>state.emp.find(e=>e.id===id);
 const empName=id=>{const e=empById(id);return e?e.name:'?';};
 const daySum=sh=>sh?((sh.b||0)-(sh.p||0)):0;
 const isWorked=sh=>sh&&sh.b>0;
+// Сумма ВСЕХ смен (включая оплаченные) — для "итого"
 function sumRange(e,d1,d2){let s=0;for(let d=d1;d<=d2;d++){const sh=state.shifts[key(e,view.y,view.m,d)];if(sh)s+=daySum(sh);}return s;}
+// Сумма только НЕОПЛАЧЕННЫХ смен — для "16-го" и "1-го"
+function sumUnpaidRange(e,d1,d2){let s=0;for(let d=d1;d<=d2;d++){const sh=state.shifts[key(e,view.y,view.m,d)];if(sh && !sh.paid)s+=daySum(sh);}return s;}
 function cntRange(e,d1,d2){let c=0;for(let d=d1;d<=d2;d++){if(isWorked(state.shifts[key(e,view.y,view.m,d)]))c++;}return c;}
+function cntUnpaidRange(e,d1,d2){let c=0;for(let d=d1;d<=d2;d++){const sh=state.shifts[key(e,view.y,view.m,d)];if(isWorked(sh) && !sh.paid)c++;}return c;}
 const pvzKeys=()=>Object.keys(state.pvz);
 
 function getGistCfg(){
@@ -650,7 +657,7 @@ function initGist(){
   fetchGistData().then(data=>{
     if(data){
       applyRemote(data);
-      toast('Табель синхронизирован ️');
+      toast('Табель синхронизирован ☁️');
     } else {
       pushGistData();
     }
@@ -667,6 +674,7 @@ function initGist(){
   }).catch(()=>{setCloudStatus('err','ошибка чтения');});
 }
 
+// ═══ SCROLL СОХРАНЕНИЕ/ВОССТАНОВЛЕНИЕ ═══
 function saveAllStripScrolls(){
   stripScrollPositions = {};
   document.querySelectorAll('.strip').forEach((strip, idx)=>{
@@ -678,21 +686,24 @@ function saveAllStripScrolls(){
   });
 }
 
-function restoreAllStripScrolls(){
-  document.querySelectorAll('.strip').forEach(s=>s.classList.add('no-scroll-behavior'));
-  requestAnimationFrame(()=>{
-    requestAnimationFrame(()=>{
-      Object.keys(stripScrollPositions).forEach(empId=>{
-        const strip = document.querySelector(`.emp:has(.ename[data-emp="${empId}"]) .strip`);
-        if(strip && stripScrollPositions[empId] !== undefined){
-          strip.scrollLeft = stripScrollPositions[empId];
-        }
-      });
-      setTimeout(()=>{
-        document.querySelectorAll('.strip').forEach(s=>s.classList.remove('no-scroll-behavior'));
-      }, 100);
-    });
+function restoreAllStripScrollsSync(){
+  // Принудительно отключаем smooth scroll
+  document.querySelectorAll('.strip').forEach(s=>{
+    s.style.scrollBehavior='auto';
   });
+  // Синхронное восстановление
+  Object.keys(stripScrollPositions).forEach(empId=>{
+    const strip = document.querySelector(`.emp:has(.ename[data-emp="${empId}"]) .strip`);
+    if(strip && stripScrollPositions[empId] !== undefined){
+      strip.scrollLeft = stripScrollPositions[empId];
+    }
+  });
+  // Возвращаем через 200мс
+  setTimeout(()=>{
+    document.querySelectorAll('.strip').forEach(s=>{
+      s.style.scrollBehavior='';
+    });
+  }, 200);
 }
 
 function setupSyncScroll(){
@@ -744,8 +755,8 @@ function updateEmpChips(empId){
   const dm=dim(view.y,view.m);
   const cnt=cntRange(empId,1,dm);
   const tot=sumRange(empId,1,dm);
-  const mid=sumRange(empId,1,15);
-  const end=sumRange(empId,16,dm);
+  const mid=sumUnpaidRange(empId,1,15);
+  const end=sumUnpaidRange(empId,16,dm);
   const chips=empEl.querySelectorAll('.chip b');
   if(chips[0]) chips[0].textContent=cnt;
   if(chips[1]) chips[1].textContent=fmt(tot);
@@ -766,16 +777,16 @@ function updatePvzTotal(pvzId){
 function updatePayments(){
   const dm=dim(view.y,view.m);
   $('#paygrid').innerHTML=
-    panel('АВАНС','выплата 16-го','смены с 1 по 15 число',1,15,'mid')
-   +panel('ЗАРПЛАТА','выплата 1-го','смены с 16 по '+dm+' число',16,dm,'end');
+    panel('АВАНС','выплата 16-го','неоплаченные смены с 1 по 15 число',1,15,'mid')
+   +panel('ЗАРПЛАТА','выплата 1-го','неоплаченные смены с 16 по '+dm+' число',16,dm,'end');
 }
 
 function updateHeaderStats(){
   const dm=dim(view.y,view.m);
   let M=0,E=0,T=0;
   state.emp.forEach(e=>{
-    M+=sumRange(e.id,1,15);
-    E+=sumRange(e.id,16,dm);
+    M+=sumUnpaidRange(e.id,1,15);
+    E+=sumUnpaidRange(e.id,16,dm);
     T+=sumRange(e.id,1,dm);
   });
   $('#st-mid').textContent=fmt(M);
@@ -807,7 +818,7 @@ function daysHTML(e,dm){
   return h;
 }
 function empHTML(e,dm){
-  const cnt=cntRange(e.id,1,dm),tot=sumRange(e.id,1,dm),mid=sumRange(e.id,1,15),end=sumRange(e.id,16,dm);
+  const cnt=cntRange(e.id,1,dm),tot=sumRange(e.id,1,dm),mid=sumUnpaidRange(e.id,1,15),end=sumUnpaidRange(e.id,16,dm);
   return '<div class="emp">'
    +'<div class="emp-top"><div class="ename-wrap">'
    +'<button class="ename" data-emp="'+e.id+'">'+esc(e.name)+'</button>'
@@ -838,7 +849,7 @@ function panel(title,dateLbl,sub,d1,d2,cls){
   pvzKeys().forEach(n=>{
     let st=0;
     state.emp.filter(e=>e.pvz===n).forEach(e=>{
-      const s=sumRange(e.id,d1,d2);st+=s;
+      const s=sumUnpaidRange(e.id,d1,d2);st+=s;
       rows+='<div class="prow"><span>'+esc(e.name)+'</span><b>'+fmt(s)+'</b></div>';
     });
     grand+=st;
@@ -868,8 +879,8 @@ function updatePayChip(){
   const salDate=new Date(ty,tm+1,1);
   const salDays=Math.ceil((salDate-t)/(1000*60*60*24));
   let chipText='';
-  if(td===16){chipText='🔥 Сегодня аванс!';}
-  else if(td===1){chipText=' Сегодня зарплата!';}
+  if(td===16){chipText=' Сегодня аванс!';}
+  else if(td===1){chipText='🔥 Сегодня зарплата!';}
   else if(advDays<=salDays){chipText='💸 Аванс 16.'+pad(tm+1)+' · через '+advDays+' дн.';}
   else{chipText='💸 Зарплата 1.'+pad((tm+1)%12+1)+' · через '+salDays+' дн.';}
   $('#paychip').textContent=chipText;
@@ -1012,22 +1023,28 @@ function fallbackCopy(txt,cb){
 let press=null, namePress=null, cellPending=null;
 function isScrollGesture(dx,dy){return (Math.abs(dx)>6 && Math.abs(dx)>=Math.abs(dy)) || Math.abs(dy)>8;}
 
+// ═══ БЫСТРОЕ ОБНОВЛЕНИЕ БЕЗ ПЕРЕСКОКА ═══
+function quickUpdate(empId, day){
+  saveAllStripScrolls();
+  persist();
+  updateCell(empId, day);
+  updateEmpChips(empId);
+  const e=empById(empId);
+  updatePvzTotal(e.pvz);
+  // СИНХРОННОЕ восстановление scroll
+  restoreAllStripScrollsSync();
+  // Тяжёлые обновления откладываем
+  requestAnimationFrame(()=>{
+    updatePayments();
+    updateHeaderStats();
+  });
+}
+
 function setRateAt(emp,d){
   const k=key(emp,view.y,view.m,d);
   state.shifts[k]={b:state.rate,p:0,n:'',sub:0,paid:0,sn:0,snn:''};
   state.lastAmount=state.rate;
-  
-  saveAllStripScrolls();
-  persist();
-  
-  updateCell(emp,d);
-  updateEmpChips(emp);
-  const e=empById(emp);
-  updatePvzTotal(e.pvz);
-  updatePayments();
-  updateHeaderStats();
-  
-  restoreAllStripScrolls();
+  quickUpdate(emp,d);
   popCell(k);toast('Смена '+fmt(state.rate)+' ✔');
 }
 
@@ -1035,18 +1052,7 @@ function removeShift(emp,d){
   const k=key(emp,view.y,view.m,d);
   if(!state.shifts[k])return;
   delete state.shifts[k];
-  
-  saveAllStripScrolls();
-  persist();
-  
-  updateCell(emp,d);
-  updateEmpChips(emp);
-  const e=empById(emp);
-  updatePvzTotal(e.pvz);
-  updatePayments();
-  updateHeaderStats();
-  
-  restoreAllStripScrolls();
+  quickUpdate(emp,d);
   popCell(k);toast('Смена убрана');
 }
 
@@ -1108,18 +1114,8 @@ document.addEventListener('click',e=>{
     const s=state.shifts[cur.k];
     if(s){s.b=v;}
     state.lastAmount=v;
-    
-    saveAllStripScrolls();
-    persist();closeM();
-    
-    updateCell(cur.emp,cur.d);
-    updateEmpChips(cur.emp);
-    const e=empById(cur.emp);
-    updatePvzTotal(e.pvz);
-    updatePayments();
-    updateHeaderStats();
-    
-    restoreAllStripScrolls();
+    quickUpdate(cur.emp,cur.d);
+    closeM();
     popCell(cur.k);toast('Сумма смены сохранена ✔');
   }
   else if(a==='pclose')closePen();
@@ -1134,35 +1130,15 @@ document.addEventListener('click',e=>{
       if(subAmount!==null && subAmount>0){
         s.b=subAmount;
       }
-      
-      saveAllStripScrolls();
-      persist();closePen();
-      
-      updateCell(pen.emp,pen.d);
-      updateEmpChips(pen.emp);
-      const e=empById(pen.emp);
-      updatePvzTotal(e.pvz);
-      updatePayments();
-      updateHeaderStats();
-      
-      restoreAllStripScrolls();
+      quickUpdate(pen.emp,pen.d);
+      closePen();
       popCell(pen.k);
       toast('Подмена оформлена ✔');
     }else{
       const p=parseNumDec($('#p-amount').value)||0;
       s.sub=0;s.p=p;s.n=$('#p-note').value.trim();
-      
-      saveAllStripScrolls();
-      persist();closePen();
-      
-      updateCell(pen.emp,pen.d);
-      updateEmpChips(pen.emp);
-      const e=empById(pen.emp);
-      updatePvzTotal(e.pvz);
-      updatePayments();
-      updateHeaderStats();
-      
-      restoreAllStripScrolls();
+      quickUpdate(pen.emp,pen.d);
+      closePen();
       popCell(pen.k);
       toast(p>0?'Штраф '+fmt(p)+' сохранён ✔':'Штраф убран ✔');
     }
@@ -1171,18 +1147,8 @@ document.addEventListener('click',e=>{
     const s=state.shifts[pen.k];if(!s)return;
     if(s.b<=0) delete state.shifts[pen.k];
     else {s.p=0;s.n='';s.sub=0;}
-    
-    saveAllStripScrolls();
-    persist();closePen();
-    
-    updateCell(pen.emp,pen.d);
-    updateEmpChips(pen.emp);
-    const e=empById(pen.emp);
-    updatePvzTotal(e.pvz);
-    updatePayments();
-    updateHeaderStats();
-    
-    restoreAllStripScrolls();
+    quickUpdate(pen.emp,pen.d);
+    closePen();
     popCell(pen.k);toast('Очищено ✔');
   }
   else if(a==='pay-emp'){
@@ -1208,8 +1174,8 @@ document.addEventListener('click',e=>{
     let html='';
     shifts.forEach(sh=>{
       const dw=new Date(view.y,view.m,sh.day).getDay();
-      const checked=sh.paid?'checked disabled':'';
-      const status=sh.paid?'<span class="pay-status">✓ оплачено</span>':'';
+      const checked=sh.paid?'checked':'';
+      const status=sh.paid?'<span class="pay-status">✓ было оплачено</span>':'';
       html+=`<label class="pay-shift-item ${sh.paid?'checked':''}">
         <input type="checkbox" data-k="${sh.key}" ${checked}>
         <span class="pay-day">${WD[dw]}</span>
@@ -1229,23 +1195,33 @@ document.addEventListener('click',e=>{
     syncLock();
   }
   else if(a==='pay-select-all'){
-    document.querySelectorAll('#pay-shifts-list input[type="checkbox"]:not(:disabled)').forEach(cb=>{
+    document.querySelectorAll('#pay-shifts-list input[type="checkbox"]').forEach(cb=>{
       cb.checked=true;
       cb.closest('.pay-shift-item').classList.add('checked');
     });
   }
+  else if(a==='pay-deselect-all'){
+    document.querySelectorAll('#pay-shifts-list input[type="checkbox"]').forEach(cb=>{
+      cb.checked=false;
+      cb.closest('.pay-shift-item').classList.remove('checked');
+    });
+  }
   else if(a==='pay-save'){
     const empId=$('#pay-modal').dataset.empId;
-    const checked=document.querySelectorAll('#pay-shifts-list input[type="checkbox"]:checked');
-    let count=0;
-    checked.forEach(cb=>{
+    const allCheckboxes=document.querySelectorAll('#pay-shifts-list input[type="checkbox"]');
+    let paidCount=0, unpaidCount=0;
+    allCheckboxes.forEach(cb=>{
       const k=cb.dataset.k;
       if(state.shifts[k]){
-        state.shifts[k].paid=1;
-        count++;
+        if(cb.checked){
+          if(!state.shifts[k].paid) paidCount++;
+          state.shifts[k].paid=1;
+        }else{
+          if(state.shifts[k].paid) unpaidCount++;
+          state.shifts[k].paid=0;
+        }
       }
     });
-    if(count===0){toast('Ничего не выбрано');return;}
     
     saveAllStripScrolls();
     persist();
@@ -1257,18 +1233,27 @@ document.addEventListener('click',e=>{
     const e=empById(empId);
     updateEmpChips(empId);
     updatePvzTotal(e.pvz);
-    updatePayments();
-    updateHeaderStats();
     
-    restoreAllStripScrolls();
+    restoreAllStripScrollsSync();
+    
+    requestAnimationFrame(()=>{
+      updatePayments();
+      updateHeaderStats();
+    });
     
     $('#pay-modal').classList.remove('open');
     syncLock();
-    toast(`Отмечено оплаченных: ${count} ✔`);
+    
+    let msg='';
+    if(paidCount>0 && unpaidCount>0) msg=`Оплачено: ${paidCount}, снято: ${unpaidCount} ✔`;
+    else if(paidCount>0) msg=`Отмечено оплаченных: ${paidCount} ✔`;
+    else if(unpaidCount>0) msg=`Снято с оплаты: ${unpaidCount} ✔`;
+    else msg='Без изменений';
+    toast(msg);
   }
   else if(a==='ei-close')closeEmpInfo();
   else if(a==='ei-edit'){const id=curEmp;closeEmpInfo();openEmpEdit(id);}
-  else if(a==='ei-copyphone'){const e=empById(curEmp);if(e&&e.phone)copyText(e.phone,el,'Телефон скопирован ');}
+  else if(a==='ei-copyphone'){const e=empById(curEmp);if(e&&e.phone)copyText(e.phone,el,'Телефон скопирован 📋');}
   else if(a==='ee-close')closeEmpEdit();
   else if(a==='ee-save'){
     const e=empById(curEmp);if(!e)return;
@@ -1361,7 +1346,7 @@ document.addEventListener('click',e=>{
     const dm=dim(view.y,view.m);for(let d=1;d<=dm;d++)delete state.shifts[key(e.id,view.y,view.m,d)];
     persist();renderAll();toast('Месяц очищен');}
   else if(a==='export'){const b=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
-    const a2=document.createElement('a');a2.href=URL.createObjectURL(b);a2.download='tabel-dkbz.json';a2.click();toast('Файл сохранён ');}
+    const a2=document.createElement('a');a2.href=URL.createObjectURL(b);a2.download='tabel-dkbz.json';a2.click();toast('Файл сохранён ⬇');}
   else if(a==='importbtn')$('#imp').click();
   else if(a==='reset'){if(!confirm('Точно сбросить ВЕСЬ табель нахрен?'))return;localStorage.removeItem(LS);state=load();persist(false);renderAll();toast('Всё сброшено');}
 });
