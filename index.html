@@ -347,7 +347,16 @@ html{scroll-behavior:auto;overflow-anchor:none}body{font-size:13px;background:ra
 
 /* Compact, initially collapsed PVZ summary */
 .analytics-toggle{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto 20px;align-items:center;gap:10px;text-align:left;min-height:36px;border-radius:8px;touch-action:manipulation}.analytics-toggle .analytics-title{font-size:15px;font-weight:800;color:var(--ink);margin:0}.analytics-toggle #a-team{margin:0;text-align:right;font-size:11px;line-height:1.3}.analytics-arrow{color:var(--teal);transition:transform .18s ease}.analytics-toggle[aria-expanded="true"] .analytics-arrow{transform:rotate(180deg)}.analytics-toggle:focus-visible{outline:2px solid var(--teal);outline-offset:4px}#analytics-body[hidden]{display:none!important}@media(max-width:380px){.analytics-toggle{grid-template-columns:minmax(0,1fr) 20px;gap:4px 8px}.analytics-toggle #a-team{grid-column:1;grid-row:2;text-align:left}.analytics-arrow{grid-column:2;grid-row:1 / span 2}}@media(prefers-reduced-motion:reduce){.analytics-arrow{transition:none}}
+
+/* Компактный мобильный режим: размер календаря как в исходном табеле. */
+@media(max-width:740px){
+ body{font-size:12px}.app{padding:0 10px 28px}.top{padding:7px 10px;gap:5px}.brand{gap:7px}.logo{width:30px;height:30px;border-radius:8px;font-size:15px}.brand h1{font-size:13px;letter-spacing:.02em}.brand span{font-size:9px}.nav{width:auto;flex:1 1 auto;flex-wrap:wrap;justify-content:flex-end;gap:5px}.mnav{margin-left:0;padding:2px 4px;border-radius:8px}.mnav b{min-width:92px;font-size:11px}.mnav button{width:26px;height:28px;font-size:20px}.paychip,.cstat{font-size:9px;padding:4px 7px}.paychip{max-width:none}.section-head{margin:11px 0 7px;gap:5px}.section-head h2{font-size:13px}.eyebrow{display:none}.period-label{font-size:10px}.report-tools{gap:4px}.report-tools .mini{padding:4px 6px;font-size:10px}.stats{gap:5px;padding:3px 0}.stat{border:0;border-left:2px solid var(--line);border-radius:0;padding:2px 5px 3px 7px;background:none;box-shadow:none}.s-a{border-color:var(--amber)}.s-g{border-color:var(--green)}.s-b{border-color:var(--teal)}.stat span{font-size:9px;min-height:0;line-height:1.25}.stat b{font-size:clamp(11px,3.5vw,16px);margin-top:4px;letter-spacing:-.035em}.analytics{padding:5px 9px;margin-top:8px;border-radius:9px;box-shadow:none}.analytics-toggle{min-height:29px;gap:4px;grid-template-columns:minmax(0,1fr) auto 17px}.analytics-toggle .analytics-title{font-size:12px}.analytics-toggle #a-team{font-size:9px;grid-column:auto;grid-row:auto;text-align:right}.analytics-arrow{width:15px;height:15px;grid-column:auto;grid-row:auto}.metrics{gap:4px;margin-top:5px;grid-template-columns:repeat(2,minmax(0,1fr))}.metric{padding:6px;border-radius:6px}.metric span{font-size:10px}.metric b{font-size:13px;margin-top:2px}.progress-track{height:5px;margin:7px 0 4px}.progress-caption{font-size:10px}.ratebox{margin:8px 0;padding:7px 9px;border-radius:9px;gap:6px}.rate-tag{font-size:8px;padding:2px 5px}.rate-l h2{font-size:12px;margin:3px 0 0}.rate-hint{font-size:9px;margin-top:2px;max-width:185px}.rate-input-wrap{padding:4px 6px}#rate{width:77px;font-size:16px}.rate-cur{font-size:12px}.legend{padding:5px 0;gap:5px 9px;font-size:9px}.legend i{width:8px;height:8px}.gesture-hint{font-size:9px;line-height:1.35;margin-bottom:7px}.pvz-block{margin:0 0 13px;padding:0;background:none;border:0;border-radius:0}.pvz-head{margin:10px 0 4px;padding-top:7px;border-top:1px solid var(--line);gap:4px}.pvz-head h2{font-size:14px}.pvz-head h2::before{width:4px;height:14px}.pvz-tools,.tools{gap:4px}.pvz-total{font-size:10px;margin:1px 0 0;gap:4px}.pvz-total b{font-size:13px}.pvz-detail,.emp-detail{font-size:10px;line-height:1.3}.date-tools{padding-top:4px;margin-top:1px;gap:4px;border:0}.date-tools span{font-size:9px;margin-right:0}.mini,.date-tools .mini{min-height:27px;font-size:10px;padding:4px 6px;border-radius:6px}.emp{margin-top:6px;padding:8px 7px;border-radius:10px}.emp-top{gap:4px}.ename-wrap{gap:4px}.ename{font-size:13px}.ename-wrap .av{width:23px;height:23px;border-radius:6px;font-size:11px}.del-emp{width:22px;height:22px}.tools{width:auto;flex-wrap:wrap;justify-content:flex-start}.sums{margin-top:5px;gap:4px}.chip{font-size:10px;padding:3px 5px;border-radius:5px}.chip b{font-size:11px}.emp-detail{margin-top:4px}.strip{gap:4px;margin-top:4px;padding:5px 2px 7px}.cell{width:46px;height:60px;flex:0 0 46px;border-radius:8px;gap:1px}.cell i{font-size:9px}.cell b{font-size:15px}.cell u{font-size:9px;padding:0 1px}.cell .sub-label{font-size:6px;top:1px}.cell.has-sub{padding-top:5px}.cell.half-start{margin-left:3px}.h2{font-size:14px;margin:13px 0 7px}.pay-grid{gap:7px}.pay{padding:9px 10px;border-radius:10px}.pay h3{font-size:15px;margin:3px 0}.pay small{font-size:9px}.pay>span{font-size:10px}.prow{font-size:11px;padding:5px 0 3px}.prow b,.psub b{font-size:11px}.ptotal{margin-top:6px;padding-top:6px}.ptotal b{font-size:19px}.addpvz{min-height:34px;padding:7px;margin:7px 0 12px;border-radius:8px}.foot{margin-top:16px;padding-top:12px}.t-btn{width:32px;height:32px;font-size:16px}.modal{padding:13px;border-radius:13px;max-height:calc(100dvh - 20px)}.m-top b{font-size:14px}.btn{min-height:39px;font-size:12px;padding:8px}.m-hint,.m-lbl{font-size:10px}.fld,#p-note,#p-sub-note,#m-amount,#p-amount,#p-sub-amount{font-size:16px;padding:8px 10px}
+}
+@media(max-width:380px){.nav{width:100%;justify-content:space-between}.analytics-toggle #a-team{max-width:90px}.tools{width:100%}}
+.push-check{display:flex;align-items:center;gap:8px;font-size:12px;margin:8px 0;cursor:pointer}.push-check input{width:17px;height:17px;accent-color:var(--teal)}.push-state{font-size:11px;color:var(--mut);padding:8px;background:var(--panel2);border-radius:8px;margin:10px 0;line-height:1.45;overflow-wrap:anywhere}.push-state[data-error="true"]{color:var(--red)}.push-help{font-size:10px;line-height:1.45;color:var(--mut);margin:8px 0}.push-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.push-actions .btn{flex:1}.push-actions .btn:disabled{opacity:.5;cursor:wait}
 </style>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
 </head>
 <body>
 
@@ -416,6 +425,7 @@ html{scroll-behavior:auto;overflow-anchor:none}body{font-size:13px;background:ra
     </div>
     <div class="fbtns">
       <button class="mini" data-act="cloud-setup">⚙ Облако</button>
+      <button class="mini" id="push-open">🔔 Уведомления</button>
       <button class="mini" data-act="export">⬇ Экспорт</button>
       <button class="mini" data-act="importbtn">⬆ Импорт</button>
       <button class="mini danger" data-act="reset">⟲ Сбросить всё</button>
@@ -556,6 +566,19 @@ html{scroll-behavior:auto;overflow-anchor:none}body{font-size:13px;background:ra
   </div>
 </div>
 
+<div id="push-settings" class="ov" role="dialog" aria-modal="true" aria-labelledby="push-title">
+<div class="modal"><div class="m-top"><div class="m-id-txt"><b id="push-title">Уведомления о выплатах</b><span>На этом устройстве</span></div><button class="mini" id="push-close">✕</button></div>
+<div class="push-state" id="push-status">Не подключено</div>
+<label class="m-lbl" for="push-url">Адрес сервиса уведомлений (HTTPS)</label><input class="fld" id="push-url" type="url" placeholder="https://...workers.dev" autocomplete="off">
+<label class="m-lbl" for="push-code">Код подключения (не GitHub-токен)</label><input class="fld" id="push-code" type="password" autocomplete="off" placeholder="Код из настройки сервера">
+<label class="m-lbl" for="push-time">Время напоминания</label><input class="fld" id="push-time" type="time" value="10:00">
+<label class="m-lbl" for="push-zone">Часовой пояс (IANA)</label><input class="fld" id="push-zone" type="text" placeholder="Asia/Omsk" autocomplete="off">
+<label class="push-check"><input id="push-before" type="checkbox" checked> За сутки до выплаты</label>
+<label class="push-check"><input id="push-day" type="checkbox" checked> В день выплаты</label>
+<label class="push-check"><input id="push-debt" type="checkbox" checked> Ежедневно о просроченных выплатах</label>
+<label class="push-check"><input id="push-amounts" type="checkbox" checked> Показывать суммы на экране блокировки</label>
+<p class="push-help">Для фоновой доставки настрой сервер по инструкции из архива. На iPhone добавь сайт на главный экран и открой его оттуда. Напоминания используют последнюю сохранённую копию Gist.</p>
+<div class="push-actions"><button class="btn primary" id="push-save">Подключить / сохранить</button><button class="btn ghost" id="push-test">Тест</button><button class="btn danger" id="push-off">Отключить</button></div></div></div>
 <div id="toast"></div>
 <input type="file" id="imp" accept="application/json" hidden>
 
@@ -1386,7 +1409,9 @@ $('#rate').addEventListener('input',e=>{const v=parseNum(e.target.value);if(v!==
 $('#p-amount').addEventListener('input',updatePenPrev);
 $('#p-sub-amount').addEventListener('input',updatePenPrev);
 ['overlay','penalty','emp-info','emp-edit','cloud-setup','pay-modal'].forEach(id=>{
-  $('#'+id).addEventListener('click',e=>{if(e.target.id===id){$('#'+id).classList.remove('open');syncLock();}});
+  const ov=$('#'+id);let backdropPressed=false;
+  ov.addEventListener('pointerdown',e=>{backdropPressed=e.target===ov;});
+  ov.addEventListener('click',e=>{if(backdropPressed&&e.target===ov){ov.classList.remove('open');syncLock();}backdropPressed=false;});
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeM();closePen();closeEmpInfo();closeEmpEdit();closeCloudSetup();$('#pay-modal').classList.remove('open');syncLock();}});
 $('#imp').addEventListener('change',e=>{
@@ -1417,6 +1442,29 @@ initTheme();
 renderAll();
 initGist();
 
+
+</script>
+<script>
+(()=>{'use strict';
+const K='dkbz_push_settings_v1', by=id=>document.getElementById(id), panel=by('push-settings');
+const defaults=()=>({url:'',code:'',time:'10:00',zone:Intl.DateTimeFormat().resolvedOptions().timeZone||'Europe/Moscow',before:true,day:true,debt:true,amounts:true,active:false,endpoint:''});
+function load(){try{return {...defaults(),...JSON.parse(localStorage.getItem(K)||'{}')}}catch{return defaults()}}
+let saved=load(), busy=false;
+function status(text,error=false){by('push-status').textContent=text;by('push-status').dataset.error=String(error)}
+function fill(){for(const k of ['url','code','time','zone'])by('push-'+k).value=saved[k];for(const k of ['before','day','debt','amounts'])by('push-'+k).checked=saved[k];status(saved.active?'Подключение сохранено на этом устройстве. Нажми «Тест» для проверки.':'Не подключено');}
+function config(){const c={...saved};for(const k of ['url','code','time','zone'])c[k]=by('push-'+k).value.trim();for(const k of ['before','day','debt','amounts'])c[k]=by('push-'+k).checked;const u=new URL(c.url);if(u.protocol!=='https:'||u.username||u.password||u.pathname!=='/'||u.search||u.hash)throw Error('Укажи HTTPS-адрес Worker без пути');c.url=u.origin;if(c.code.length<20)throw Error('Нужен код подключения из настройки сервера');if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(c.time))throw Error('Проверь время');new Intl.DateTimeFormat('ru',{timeZone:c.zone});return c;}
+function remember(c){localStorage.setItem(K,JSON.stringify(c));saved=c;}
+function close(){panel.classList.remove('open');if(typeof syncLock==='function')syncLock();else document.body.classList.toggle('lock',!!document.querySelector('.ov.open'));}
+by('push-open').onclick=()=>{fill();panel.classList.add('open');document.body.classList.add('lock');};by('push-close').onclick=close;panel.addEventListener('click',e=>{if(e.target===panel)close()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('open'))close()});
+async function api(c,path,body){const res=await fetch(c.url+path,{method:'POST',headers:{Authorization:'Bearer '+c.code,'Content-Type':'application/json'},body:JSON.stringify(body||{}),cache:'no-store',signal:AbortSignal.timeout(20000)});const v=await res.json().catch(()=>({}));if(!res.ok)throw Error(v.error||'Сервис вернул ошибку '+res.status);return v;}
+function check(){if(!isSecureContext||!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window))throw Error('Нужен HTTPS и браузер с Web Push. На iPhone открой табель с главного экрана.');}
+function bytes(s){return Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-s.length%4)%4)),c=>c.charCodeAt(0));}
+async function registration(){await navigator.serviceWorker.register('./pvz-sw.js');return await Promise.race([navigator.serviceWorker.ready,new Promise((_,r)=>setTimeout(()=>r(Error('Сервис уведомлений не запустился')),15000))]);}
+async function run(fn){if(busy)return;busy=true;for(const id of ['push-save','push-test','push-off'])by(id).disabled=true;try{await fn()}catch(e){status(e.message||'Ошибка подключения',true)}finally{busy=false;for(const id of ['push-save','push-test','push-off'])by(id).disabled=false}}
+by('push-save').onclick=()=>run(async()=>{check();const c=config();if(saved.active&&c.url!==saved.url)throw Error('Сначала отключи предыдущий сервис');const permission=await Notification.requestPermission();if(permission!=='granted')throw Error('Разреши уведомления в настройках браузера');status('Подключение…');const {publicKey}=await api(c,'/key');const reg=await registration();let sub=await reg.pushManager.getSubscription();const serverKey=bytes(publicKey);if(sub){const old=new Uint8Array(sub.options.applicationServerKey||[]);if(old.length!==serverKey.length||!old.every((v,i)=>v===serverKey[i])){if(saved.active)await api(saved,'/remove',{endpoint:saved.endpoint});await sub.unsubscribe();sub=null;}}if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:serverKey});await api(c,'/subscribe',{subscription:sub.toJSON(),settings:{time:c.time,zone:c.zone,before:c.before,day:c.day,debt:c.debt,amounts:c.amounts}});if(saved.active&&saved.endpoint&&saved.endpoint!==sub.endpoint)await api(saved,'/remove',{endpoint:saved.endpoint}).catch(()=>{});remember({...c,active:true,endpoint:sub.endpoint});status('Подключено. Проверка выплат по расписанию включена.');});
+by('push-test').onclick=()=>run(async()=>{if(!saved.active)throw Error('Сначала подключи уведомления');status('Отправляю тест…');await api(saved,'/test',{endpoint:saved.endpoint});status('Сервис принял тест. Проверь уведомление на телефоне.');});
+by('push-off').onclick=()=>run(async()=>{if(saved.active)await api(saved,'/remove',{endpoint:saved.endpoint});if('serviceWorker'in navigator){const reg=await navigator.serviceWorker.getRegistration();const sub=reg&&await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe();}remember({...saved,active:false,endpoint:''});status('Уведомления отключены.');});
+})();
 
 </script>
 </body>
