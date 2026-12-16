@@ -687,8 +687,8 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--teal);outline
     </div>
     <label class="m-lbl">Имя / ФИО</label>
     <input id="ee-name" class="fld" type="text">
-    <label class="m-lbl">Телефон</label>
-    <input id="ee-phone" class="fld" type="tel" inputmode="tel" placeholder="+7 999 123-45-67">
+    <label class="m-lbl" for="ee-phone">Телефон</label>
+    <input id="ee-phone" class="fld" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="89123456789">
     <label class="m-lbl">Банк</label>
     <input id="ee-bank" class="fld" type="text" placeholder="Сбербанк / Тинькофф / ВТБ">
     <div class="m-act">
@@ -812,10 +812,23 @@ function migrateShifts(v){
   for(const k in (v.shifts||{})){const n=normShift(v.shifts[k]);if(n)ns[k]=n;}
   v.shifts=ns;
 }
+// Russian telephone format: display/store 8 + 10 digits; never guess malformed legacy numbers.
+function normalizePhone(value){
+  const raw=String(value??'').trim();
+  if(!raw)return '';
+  if(!/^\+?[\d\s().–—-]+$/.test(raw))return null;
+  const digits=raw.replace(/\D/g,'');
+  if(raw.startsWith('+'))return /^7\d{10}$/.test(digits)?'8'+digits.slice(1):null;
+  if(/^\d{10}$/.test(digits))return '8'+digits;
+  if(/^[78]\d{10}$/.test(digits))return '8'+digits.slice(1);
+  return null;
+}
+function storedPhone(value){return normalizePhone(value)??String(value??'').trim();}
+function normalizeEmployeePhones(emps){return emps.map(e=>({bank:'',...e,phone:storedPhone(e?.phone)}));}
 function mergeDefaults(v){
   v=v||{};const d=defaults();
   v.pvz=(v.pvz&&Object.keys(v.pvz).length)?v.pvz:d.pvz;
-  v.emp=Array.isArray(v.emp)?v.emp.map(e=>({phone:'',bank:'',...e})):d.emp;
+  v.emp=Array.isArray(v.emp)?normalizeEmployeePhones(v.emp):d.emp;
   v.shifts=v.shifts||{};
   v.rate=v.rate||1700;v.lastAmount=v.lastAmount||v.rate||1700;
   migrateShifts(v);
@@ -925,7 +938,7 @@ async function syncCloud(){
 function initGist(){
   const cfg=getGistCfg();if(!cfg){setCloudStatus('off','локально');return;}
   cloudDirty=localStorage.getItem(DIRTY_LS)===cfg.id;
-  if(cloudDirty){try{pendingBase=JSON.parse(localStorage.getItem(BASE_LS));}catch(e){pendingBase=null;}}
+  if(cloudDirty){try{pendingBase=JSON.parse(localStorage.getItem(BASE_LS));if(pendingBase&&Array.isArray(pendingBase.emp))pendingBase.emp=normalizeEmployeePhones(pendingBase.emp);}catch(e){pendingBase=null;}}
   setCloudStatus('boot','синхр…');syncCloud();syncInterval=setInterval(syncCloud,8000);
 }
 // Один источник прокрутки на ПВЗ. Программные scroll-события не транслируются обратно.
@@ -1248,7 +1261,7 @@ function openEmpInfo(id){
   $('#ei-row-bank').classList.toggle('empty',!e.bank);
   $('#ei-hint').style.display=(!e.phone&&!e.bank)?'':'none';
   const call=$('#ei-call');
-  if(e.phone){call.href='tel:'+e.phone.replace(/[^\d+]/g,'');call.style.display='';}
+  if(e.phone){const p=normalizePhone(e.phone);call.href='tel:'+(p?'+7'+p.slice(1):e.phone.replace(/[^\d+]/g,''));call.style.display='';}
   else{call.removeAttribute('href');call.style.display='none';}
   $('#ei-copy').style.display=e.phone?'':'none';
   $('#emp-info').classList.add('open');document.body.classList.add('lock');
@@ -1496,7 +1509,9 @@ document.addEventListener('click',e=>{
     const e=empById(curEmp);if(!e)return;
     const nm=$('#ee-name').value.trim();
     if(!nm){toast('Имя не может быть пустым!');return;}
-    e.name=nm;e.phone=$('#ee-phone').value.trim();e.bank=$('#ee-bank').value.trim();
+    const rawPhone=$('#ee-phone').value.trim(), phone=normalizePhone(rawPhone);
+    if(phone===null&&rawPhone!==storedPhone(e.phone)){toast('Введите 11 цифр, например 89123456789');$('#ee-phone').focus();return;}
+    e.name=nm;e.phone=phone===null?rawPhone:phone;e.bank=$('#ee-bank').value.trim();
     persist();closeEmpEdit();renderAll();toast('Сотрудник сохранён ✔');
   }
   else if(a==='ee-del'){const e=empById(curEmp);if(!e)return;
@@ -1588,6 +1603,7 @@ document.addEventListener('click',e=>{
   else if(a==='importbtn')$('#imp').click();
   else if(a==='reset'){if(!confirm('Точно сбросить ВЕСЬ табель нахрен?'))return;localStorage.removeItem(LS);state=load();persist(false);renderAll();toast('Всё сброшено');}
 });
+$('#ee-phone').addEventListener('blur',e=>{const p=normalizePhone(e.target.value);if(p!==null)e.target.value=p;});
 $('#rate').addEventListener('input',e=>{const v=parseNum(e.target.value);if(v!==null&&v>0){state.rate=v;persist();}});
 $('#p-amount').addEventListener('input',updatePenPrev);
 $('#p-sub-amount').addEventListener('input',updatePenPrev);
