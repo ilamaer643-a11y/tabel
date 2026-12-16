@@ -824,6 +824,20 @@ body{background:var(--page-glow),var(--bg);background-attachment:fixed}
   .tab{border-radius:19px}
   :root .modal{border-radius:24px}
 }
+/* Native horizontal momentum; lightweight glass shadows for the calendar.
+   No forced smooth scroll or snapping during a swipe. */
+#screen-schedule .strip{
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-x:none;
+  scroll-snap-type:none!important;
+  scroll-behavior:auto!important;
+  contain:layout paint style;
+}
+:root #screen-schedule .cell,
+:root #screen-schedule .cell:is(.has-pos,.has-pen,.has-sub,.has-paid){
+  scroll-snap-align:none;
+  box-shadow:inset 0 1px 0 var(--glass-highlight),0 1px 2px var(--glass-bottom);
+}
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
@@ -1109,7 +1123,7 @@ let state=load();
 let gistOn=false, gistReady=false, syncInterval=null, isRemoteUpdate=false;
 const scrollByMonth=new Map();
 let renderedMonth=null, lastScrollAt=0;
-const scrollTargets=new WeakMap();
+const stripGroups=new WeakMap();
 const DIRTY_LS='dkbz_gist_pending_v1';
 const BASE_LS='dkbz_gist_pending_base_v1';
 let lastLocalSnapshot=JSON.stringify(state), pendingBase=null;
@@ -1271,41 +1285,132 @@ function initGist(){
   if(cloudDirty){try{pendingBase=JSON.parse(localStorage.getItem(BASE_LS));if(pendingBase&&Array.isArray(pendingBase.emp))pendingBase.emp=normalizeEmployeePhones(pendingBase.emp);}catch(e){pendingBase=null;}}
   setCloudStatus('boot','синхр…');syncCloud();syncInterval=setInterval(syncCloud,8000);
 }
-// Один источник прокрутки на ПВЗ. Программные scroll-события не транслируются обратно.
+// One native scroll leader per PVZ. Its followers can never echo a programmatic
+// scroll back to the leader (including late WebKit momentum scroll events).
+function clampStripLeft(group, strip){
+  if(group.maxLeft===null)group.maxLeft=Math.max(0,strip.scrollWidth-strip.clientWidth);
+  return Math.max(0,Math.min(strip.scrollLeft,group.maxLeft));
+}
+function cancelStripFrame(group){
+  if(group.frame){cancelAnimationFrame(group.frame);group.frame=0;}
+}
 function setStripLeft(strip,left){
-  const target=Math.max(0,Math.min(left,strip.scrollWidth-strip.clientWidth));
-  if(Math.abs(strip.scrollLeft-target)<1)return;
-  scrollTargets.set(strip,target);strip.scrollLeft=target;
+  // The browser clamps the position to the actual scrollable width.
+  if(Math.abs(strip.scrollLeft-left)>.25)strip.scrollLeft=left;
+}
+function claimStripLeader(group,strip){
+  if(group.leader===strip)return;
+  cancelStripFrame(group);
+  group.leader=strip;
+  group.maxLeft=null;
+  group.lastApplied=NaN;
+}
+function alignStripFollowers(group,leader,left){
+  // Cache group membership and avoid querying the DOM or checking layout
+  // on every scroll event. Do the reads before any scrollLeft writes.
+  const followers=group.strips.filter(s=>s!==leader&&Math.abs(s.scrollLeft-left)>.25);
+  for(const strip of followers)strip.scrollLeft=left;
+}
+function queueStripSync(group,strip){
+  if(group.leader!==strip||group.frame)return;
+  group.frame=requestAnimationFrame(()=>{
+    group.frame=0;
+    if(group.leader!==strip||!group.block.isConnected||group.block.hidden||activeScreen!=='schedule')return;
+    const left=clampStripLeft(group,strip);
+    if(Math.abs(left-group.lastApplied)<.25)return;
+    group.lastApplied=left;
+    alignStripFollowers(group,strip,left);
+  });
 }
 function saveAllStripScrolls(){
   if(!renderedMonth)return;
-  const positions=new Map(scrollByMonth.get(renderedMonth)||[]);document.querySelectorAll('.pvz-block').forEach(block=>{const strip=block.querySelector('.strip');if(strip&&strip.getClientRects().length)positions.set(block.dataset.pvz,strip.scrollLeft);});
+  const positions=new Map(scrollByMonth.get(renderedMonth)||[]);
+  document.querySelectorAll('.pvz-block').forEach(block=>{
+    const group=stripGroups.get(block),first=block.querySelector('.strip');
+    const strip=group?.leader||first;
+    if(strip&&strip.getClientRects().length){
+      positions.set(block.dataset.pvz,group?clampStripLeft(group,strip):Math.max(0,strip.scrollLeft));
+    }
+  });
   scrollByMonth.set(renderedMonth,positions);
 }
 function restoreAllStripScrollsSync(){
-  const positions=scrollByMonth.get(monthKey());if(!positions)return;
-  document.querySelectorAll('.pvz-block').forEach(block=>{const left=positions.get(block.dataset.pvz);if(left!==undefined&&block.getClientRects().length)block.querySelectorAll('.strip').forEach(strip=>setStripLeft(strip,left));});
+  const positions=scrollByMonth.get(monthKey());
+  document.querySelectorAll('.pvz-block').forEach(block=>{
+    const group=stripGroups.get(block);
+    if(!group||!block.getClientRects().length)return;
+    cancelStripFrame(group);
+    // Restore every row in one pass with no live leader. Any delayed events
+    // caused by the restoration will be ignored until the next real gesture.
+    group.leader=null;group.maxLeft=null;group.lastApplied=NaN;
+    const left=positions?.get(block.dataset.pvz);
+    if(left!==undefined){
+      const first=group.strips[0];
+      if(first){
+        group.maxLeft=Math.max(0,first.scrollWidth-first.clientWidth);
+        alignStripFollowers(group,null,Math.max(0,Math.min(left,group.maxLeft)));
+      }
+    }
+  });
 }
 function setupSyncScroll(){
-  document.querySelectorAll('.strip').forEach(strip=>{
-    if(strip.dataset.syncBound)return;strip.dataset.syncBound='1';
-    strip.addEventListener('pointerdown',()=>scrollTargets.delete(strip),{passive:true});
-    strip.addEventListener('wheel',()=>scrollTargets.delete(strip),{passive:true});
-    strip.addEventListener('scroll',()=>{
-      if(!strip.isConnected||!strip.getClientRects().length)return;
-      const expected=scrollTargets.get(strip);
-      if(expected!==undefined){scrollTargets.delete(strip);if(Math.abs(strip.scrollLeft-expected)<2)return;}
-      lastScrollAt=Date.now();const block=strip.closest('.pvz-block');if(!block)return;
-      block.querySelectorAll('.strip').forEach(other=>{if(other!==strip)setStripLeft(other,strip.scrollLeft);});
-    },{passive:true});
+  document.querySelectorAll('.pvz-block').forEach(block=>{
+    if(stripGroups.has(block))return;
+    const strips=Array.from(block.querySelectorAll('.strip'));
+    if(!strips.length)return;
+    const group={block,strips,leader:null,frame:0,maxLeft:null,lastApplied:NaN};
+    stripGroups.set(block,group);
+    strips.forEach(strip=>{
+      const claim=()=>claimStripLeader(group,strip);
+      // A new physical interaction may take over. Native touch inertia remains
+      // on that same row; passive listeners do not intercept the browser pan.
+      strip.addEventListener('pointerdown',claim,{passive:true});
+      strip.addEventListener('touchstart',claim,{passive:true});
+      strip.addEventListener('wheel',e=>{if(e.deltaX||e.shiftKey)claim();},{passive:true});
+      strip.addEventListener('focusin',claim);
+      strip.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','Home','End','PageUp','PageDown'].includes(e.key))claim();});
+      strip.addEventListener('scroll',()=>{
+        if(group.leader!==strip||!block.isConnected||block.hidden||activeScreen!=='schedule')return;
+        lastScrollAt=Date.now();
+        queueStripSync(group,strip);
+      },{passive:true});
+      // Make sure any last subpixel changes are applied after inertial motion.
+      strip.addEventListener('scrollend',()=>{
+        if(group.leader===strip&&block.isConnected&&!block.hidden&&activeScreen==='schedule'){
+          group.lastApplied=NaN;
+          queueStripSync(group,strip);
+        }
+      },{passive:true});
+    });
   });
 }
 function jumpDate(block,day){
-  if(!block)return;const first=block.querySelector('.strip');if(!first)return;
+  if(!block)return;
+  const group=stripGroups.get(block),first=group?.strips[0];
+  if(!first)return;
   const cell=first.querySelector(`.cell[data-d="${day}"]`);if(!cell)return;
-  const left=first.scrollLeft+cell.getBoundingClientRect().left-first.getBoundingClientRect().left-2;
-  block.querySelectorAll('.strip').forEach(strip=>setStripLeft(strip,left));
+  const maxLeft=Math.max(0,first.scrollWidth-first.clientWidth);
+  const target=Math.max(0,Math.min(maxLeft,first.scrollLeft+cell.getBoundingClientRect().left-first.getBoundingClientRect().left-2));
+  const leader=group.leader||first;
+  claimStripLeader(group,leader);
+  group.maxLeft=maxLeft;group.lastApplied=NaN;
+  lastScrollAt=Date.now();
+  // Only the leader animates; the others mirror its native scroll position.
+  // Never start independent smooth animations on each row.
+  if(typeof leader.scrollTo==='function'&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches&&Math.abs(leader.scrollLeft-target)>1){
+    leader.scrollTo({left:target,behavior:'smooth'});
+  }else{
+    setStripLeft(leader,target);
+    alignStripFollowers(group,leader,target);
+    group.lastApplied=target;
+  }
 }
+window.addEventListener('resize',()=>{
+  document.querySelectorAll('.pvz-block').forEach(block=>{
+    const group=stripGroups.get(block);
+    if(group){group.maxLeft=null;group.lastApplied=NaN;}
+  });
+},{passive:true});
 
 
 function updateCell(empId, day){
@@ -1706,7 +1811,7 @@ document.addEventListener('pointerdown',e=>{
   }
   firePending();const n=e.target.closest('.ename');if(n){e.preventDefault();if(namePress)clearTimeout(namePress.timer);const p={id:e.pointerId,emp:n.dataset.emp,x:e.clientX,y:e.clientY,moved:false,long:false};p.timer=setTimeout(()=>{if(namePress===p&&!p.moved){p.long=true;openEmpEdit(p.emp);}},430);namePress=p;}
 });
-document.addEventListener('pointermove',e=>{for(const p of [press,namePress])if(p&&p.id===e.pointerId&&isScrollGesture(e.clientX-p.x,e.clientY-p.y)){p.moved=true;clearTimeout(p.timer);}});
+document.addEventListener('pointermove',e=>{for(const p of [press,namePress])if(p&&p.id===e.pointerId&&isScrollGesture(e.clientX-p.x,e.clientY-p.y)){p.moved=true;clearTimeout(p.timer);}},{passive:true});
 document.addEventListener('pointerup',e=>{
   if(press&&press.id===e.pointerId){const p=press;press=null;clearTimeout(p.timer);
     if(!p.moved&&!p.long&&p.month===monthKey()&&Math.abs(p.strip.scrollLeft-p.left)<8){
