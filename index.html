@@ -456,6 +456,11 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--teal);outline
 @media(prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f4f8ff;--panel:#fff;--panel2:#eef5ff;--ink:#142d53;--mut:#526883;--line:#dce7f5;--teal:#0062d2;--blue:#008cfa;--pink:#d90078;--pink-panel:#ffebf5;--accent-bg:#e4f2ff;--green:#187b50;--amber:#8b5a10;--red:#b12f45;--pen:var(--red);--yellow:#8b5a10}}
 .logo{background:var(--blue)}.s-b{background:var(--pink-panel);border-color:transparent}.s-b b,.s-b .text-action{color:var(--pink)}.pay.mid h3{color:var(--pink)}.pay.end h3{color:var(--teal)}.btn.primary{background:#0879eb;color:#fff}.btn.primary.pen{background:#b12f45}.btn.primary.sub{background:#e8af44;color:#1f180b}.btn.primary.paid{background:#0879eb;color:#fff}
 .tab.active{background:var(--accent-bg);color:var(--teal)}.paychip{color:var(--pink);background:var(--pink-panel);border-color:transparent}.rate-tag{color:var(--pink)}
+/* Shift counts: consistent payroll halves, distinct from money amounts. */
+.sums.split-sums{grid-template-columns:repeat(3,minmax(0,.7fr)) repeat(3,minmax(0,1.15fr));gap:7px}
+.split-sums .shift-count{background:var(--accent-bg)}
+.split-sums .shift-count b{color:var(--teal);font-variant-numeric:tabular-nums}
+@media(max-width:740px){.sums.split-sums{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.split-sums .chip{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:3px;padding:7px 8px;line-height:1.25}.split-sums .chip b{text-align:left;font-size:12px}.split-sums .shift-count b{font-size:16px}}
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
@@ -479,13 +484,13 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--teal);outline
 </header>
 
 <nav class="tabs" aria-label="Разделы табеля" role="tablist">
-  <button type="button" class="tab active" id="tab-overview" data-screen="overview" role="tab" aria-selected="true" aria-controls="screen-overview"><span class="tab-icon tab-overview" aria-hidden="true"></span>Обзор</button>
-  <button type="button" class="tab" id="tab-schedule" data-screen="schedule" role="tab" aria-selected="false" aria-controls="screen-schedule" tabindex="-1"><span class="tab-icon tab-schedule" aria-hidden="true"></span>График</button>
+  <button type="button" class="tab active" id="tab-schedule" data-screen="schedule" role="tab" aria-selected="true" aria-controls="screen-schedule"><span class="tab-icon tab-schedule" aria-hidden="true"></span>График</button>
+  <button type="button" class="tab" id="tab-overview" data-screen="overview" role="tab" aria-selected="false" aria-controls="screen-overview" tabindex="-1"><span class="tab-icon tab-overview" aria-hidden="true"></span>Обзор</button>
   <button type="button" class="tab" id="tab-payments" data-screen="payments" role="tab" aria-selected="false" aria-controls="screen-payments" tabindex="-1"><span class="tab-icon tab-payments" aria-hidden="true">₽</span>Выплаты</button>
   <button type="button" class="tab" id="tab-settings" data-screen="settings" role="tab" aria-selected="false" aria-controls="screen-settings" tabindex="-1"><span class="tab-icon tab-settings" aria-hidden="true">•••</span>Настройки</button>
 </nav>
 <main class="app">
-  <section class="screen" id="screen-overview" role="tabpanel" aria-labelledby="tab-overview">
+  <section class="screen" id="screen-overview" role="tabpanel" aria-labelledby="tab-overview" hidden>
     <div class="section-head"><div><h2>Обзор месяца</h2><p class="period-label" id="overview-period"></p></div><button class="mini" data-act="today-month">Текущий месяц</button></div>
     <div class="stats rv">
       <div class="stat s-b"><span>Начислено за месяц</span><b id="st-total">0 ₽</b><button type="button" class="text-action" data-screen="payments">К выплатам ›</button></div>
@@ -513,7 +518,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--teal);outline
     <div class="section-head compact"><h2>Отчёты</h2></div>
     <div class="action-grid"><button class="action-row" data-act="copy-report"><span><strong>Копировать отчёт</strong><small>Сводка за выбранный месяц</small></span><i aria-hidden="true">›</i></button><button class="action-row" data-act="export-csv"><span><strong>Скачать CSV</strong><small>Таблица смен для Excel</small></span><i aria-hidden="true">↓</i></button></div>
   </section>
-  <section class="screen" id="screen-schedule" role="tabpanel" aria-labelledby="tab-schedule" hidden>
+  <section class="screen" id="screen-schedule" role="tabpanel" aria-labelledby="tab-schedule">
     <div class="section-head"><div><h2>График смен</h2><p class="period-label">Выберите пункт выдачи</p></div><button class="mini accent" data-act="addpvz">＋ ПВЗ</button></div>
     <div id="pvz-picker" class="pvz-picker" aria-label="Выбор пункта выдачи"></div>
     <details class="help"><summary>Обозначения и управление</summary>  <div class="legend"><span><i class="lg-pos"></i>Смена</span><span><i class="lg-pen"></i>Штраф</span><span><i class="lg-sub"></i>Подмена</span><span><i class="lg-paid"></i>✓ Оплачено</span><span><i style="outline:1px solid var(--teal)"></i>Сегодня</span></div>
@@ -940,11 +945,11 @@ function updateEmpChips(empId){
   const tot=sumRange(empId,1,dm);
   const mid=sumUnpaidRange(empId,1,15);
   const end=sumUnpaidRange(empId,16,dm);
-  const chips=empEl.querySelectorAll('.chip b');
-  if(chips[0]) chips[0].textContent=cnt;
-  if(chips[1]) chips[1].textContent=fmt(tot)+" ₽";
-  if(chips[2]) chips[2].textContent=fmt(mid)+" ₽";
-  if(chips[3]) chips[3].textContent=fmt(end)+" ₽";
+  const values={count:cnt,countMid:cntRange(empId,1,15),countEnd:cntRange(empId,16,dm),total:fmt(tot)+" ₽",advance:fmt(mid)+" ₽",salary:fmt(end)+" ₽"};
+  for(const [metric,value] of Object.entries(values)){
+    const chip=empEl.querySelector('[data-metric="'+metric+'"]');
+    if(chip) chip.textContent=value;
+  }
   const detail=empEl.querySelector('.emp-detail');if(detail)detail.textContent=employeeDetail(empId);
 }
 
@@ -1040,10 +1045,12 @@ function empHTML(e,dm){
    +'<button class="menu-action" data-act="fill" data-emp="'+e.id+'">Заполнить график 2/2 или 3/3</button>'
    +'<button class="menu-action danger" data-act="clearemp" data-emp="'+e.id+'">Очистить месяц</button>'
    +'<button class="menu-action danger" data-act="del-emp" data-emp="'+e.id+'">Удалить сотрудника</button></div></details></div></div>'
-   +'<div class="sums"><span class="chip"><span>Смен</span><b>'+cnt+'</b></span>'
-   +'<span class="chip"><span>Начислено</span><b class="c-b">'+fmt(tot)+' ₽</b></span>'
-   +'<span class="chip"><span>Аванс</span><b class="c-a">'+fmt(mid)+' ₽</b></span>'
-   +'<span class="chip"><span>Зарплата</span><b class="c-g">'+fmt(end)+' ₽</b></span></div>'
+   +'<div class="sums split-sums"><span class="chip shift-count"><span>Всего смен</span><b data-metric="count">'+cnt+'</b></span>'
+   +'<span class="chip shift-count"><span>Смен 1–15</span><b data-metric="countMid">'+cntRange(e.id,1,15)+'</b></span>'
+   +'<span class="chip shift-count"><span>Смен 16–'+dm+'</span><b data-metric="countEnd">'+cntRange(e.id,16,dm)+'</b></span>'
+   +'<span class="chip"><span>Начислено</span><b class="c-b" data-metric="total">'+fmt(tot)+' ₽</b></span>'
+   +'<span class="chip"><span>Аванс</span><b class="c-a" data-metric="advance">'+fmt(mid)+' ₽</b></span>'
+   +'<span class="chip"><span>Зарплата</span><b class="c-g" data-metric="salary">'+fmt(end)+' ₽</b></span></div>'
    +'<div class="strip">'+daysHTML(e,dm)+'</div><details class="employee-stats"><summary>Подробнее о сменах</summary><div class="emp-detail">'+esc(employeeDetail(e.id))+'</div></details></div>';
 }
 function pvzHTML(n,dm){
@@ -1562,7 +1569,7 @@ function initTheme(){
 }
 
 // Navigation is presentation-only; never stored in the shared tabular data.
-let activeScreen='overview', selectedPvz=null;
+let activeScreen='schedule', selectedPvz=null;
 function updateOverviewCards(){
   $('#overview-pvz').innerHTML=pvzKeys().map(id=>{
     const emps=state.emp.filter(e=>e.pvz===id),a=monthMetrics(emps);
