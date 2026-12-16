@@ -513,6 +513,18 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--teal);outline
  #screen-schedule .date-tools .mini{font-size:10.5px;padding:4px 6px}
 }
 @media(max-width:350px){#screen-schedule .split-sums .shift-count{flex-direction:column;align-items:flex-start;gap:1px}#screen-schedule .split-sums .chip{padding:4px 5px}#screen-schedule .split-sums .chip b{font-size:11px}#screen-schedule .pvz-tools{margin-left:auto}}
+/* SBP transfer preparation; the bank remains the only place to authorize a payment. */
+.sbp-trigger{cursor:pointer;text-align:left;border:1px solid var(--line)!important}
+.sbp-trigger:hover,.sbp-trigger:focus-visible{border-color:var(--teal)!important;background:var(--accent-bg)}
+.sbp-amount{padding:5px 7px;border-radius:7px;color:var(--teal);white-space:nowrap;font-size:12px}
+.sbp-modal .sbp-total{display:flex;flex-direction:column;gap:4px;padding:13px;border-radius:11px;background:var(--accent-bg);margin:12px 0}
+.sbp-total span{font-size:12px;color:var(--mut)}.sbp-total strong{font:800 27px/1.2 'Golos Text',system-ui,sans-serif;color:var(--teal)}
+.sbp-field label{font-size:12px;color:var(--mut)}.sbp-copy-row{display:flex;gap:6px;align-items:center;margin-bottom:8px}.sbp-copy-row .fld{min-width:0;flex:1;margin:0;font:650 16px 'Golos Text',system-ui,sans-serif}.sbp-copy-row .mini{flex-shrink:0;min-height:40px}
+.sbp-warning{color:var(--amber);font-size:12px;padding:8px;border-radius:8px;background:var(--panel2);margin:6px 0}.sbp-edit{width:100%;margin:5px 0}
+.sbp-actions{display:grid;grid-template-columns:1fr;gap:6px;margin:12px 0 8px}.sbp-actions .btn{display:block;min-height:44px;text-align:center;padding:11px;text-decoration:none}
+.sbp-note,.sbp-help{color:var(--mut);font-size:12px;line-height:1.45;margin:8px 0}.sbp-help summary{cursor:pointer;color:var(--teal);padding:4px 0}.sbp-help p{margin:6px 0}
+.sbp-mark{display:block;width:100%;margin-top:9px}
+.sbp-copy-row button:disabled{opacity:.45;cursor:default}
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
@@ -712,6 +724,25 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--teal);outline
       <button class="btn ghost" data-act="pay-deselect-all">Снять все</button>
       <button class="btn primary paid" data-act="pay-save">Сохранить</button>
     </div>
+  </div>
+</div>
+
+<div id="sbp-modal" class="ov" role="dialog" aria-modal="true" aria-labelledby="sbp-title">
+  <div class="modal sbp-modal">
+    <div class="m-top"><div class="m-id-txt"><b id="sbp-title">Перевод по СБП</b><span id="sbp-emp"></span></div><button type="button" class="mini" data-act="sbp-close" aria-label="Закрыть">✕</button></div>
+    <div class="sbp-total"><span id="sbp-period"></span><strong id="sbp-total">0 ₽</strong></div>
+    <div class="sbp-field"><label for="sbp-phone">Телефон</label><div class="sbp-copy-row"><input id="sbp-phone" class="fld" type="text" readonly><button type="button" class="mini" data-act="sbp-copy" data-field="phone">Копировать</button></div></div>
+    <div class="sbp-field"><label for="sbp-bank">Банк получателя</label><div class="sbp-copy-row"><input id="sbp-bank" class="fld" type="text" readonly><button type="button" class="mini" data-act="sbp-copy" data-field="bank">Копировать</button></div></div>
+    <div class="sbp-field"><label for="sbp-amount">Сумма перевода, ₽</label><div class="sbp-copy-row"><input id="sbp-amount" class="fld" type="text" readonly><button type="button" class="mini" data-act="sbp-copy" data-field="amount">Копировать</button></div></div>
+    <div id="sbp-warning" class="sbp-warning" hidden></div>
+    <button type="button" class="mini sbp-edit" data-act="sbp-edit" hidden id="sbp-edit">Заполнить контакты сотрудника</button>
+    <div class="sbp-actions" id="sbp-actions" hidden>
+      <a class="btn primary" id="sbp-app" href="#" data-act="sbp-app">Открыть Ozon Банк</a>
+      <a class="btn ghost" href="https://finance.ozon.ru/lk/payments" target="_blank" rel="noopener noreferrer">Открыть в браузере</a>
+    </div>
+    <details class="sbp-help" id="sbp-help"><summary>Настроить открытие приложения на iPhone</summary><p>Один раз создай в «Командах» команду с названием <b>Табель Ozon</b> и двумя действиями: «Скопировать в буфер обмена» (входные данные команды), затем «Открыть приложение» (выбери Ozon Банк). При запуске телефон скопируется, а банк откроется.</p></details>
+    <p class="sbp-note">В банке вставь телефон, выбери указанный банк и введи сумму. Проверь получателя и подтверди перевод. Табель не списывает деньги и не отмечает оплату автоматически.</p>
+    <button type="button" class="btn ghost sbp-mark" id="sbp-mark" data-act="pay-emp">Отметить оплаченные смены</button>
   </div>
 </div>
 
@@ -1114,8 +1145,8 @@ function empHTML(e,dm){
    +'<span class="chip shift-count"><span>Смен 1–15</span><b data-metric="countMid">'+cntRange(e.id,1,15)+'</b></span>'
    +'<span class="chip shift-count"><span>Смен 16–'+dm+'</span><b data-metric="countEnd">'+cntRange(e.id,16,dm)+'</b></span>'
    +'<span class="chip"><span>Начислено</span><b class="c-b" data-metric="total">'+fmt(tot)+' ₽</b></span>'
-   +'<span class="chip"><span>Аванс</span><b class="c-a" data-metric="advance">'+fmt(mid)+' ₽</b></span>'
-   +'<span class="chip"><span>Зарплата</span><b class="c-g" data-metric="salary">'+fmt(end)+' ₽</b></span></div>'
+   +'<button type="button" class="chip sbp-trigger" data-act="sbp-open" data-emp="'+esc(e.id)+'" data-period="mid" title="Перевод аванса по СБП"><span>Аванс ↗</span><b class="c-a" data-metric="advance">'+fmt(mid)+' ₽</b></button>'
+   +'<button type="button" class="chip sbp-trigger" data-act="sbp-open" data-emp="'+esc(e.id)+'" data-period="end" title="Перевод зарплаты по СБП"><span>Зарплата ↗</span><b class="c-g" data-metric="salary">'+fmt(end)+' ₽</b></button></div>'
    +'<div class="strip">'+daysHTML(e,dm)+'</div><details class="employee-stats"><summary>Подробнее о сменах</summary><div class="emp-detail">'+esc(employeeDetail(e.id))+'</div></details></div>';
 }
 function pvzHTML(n,dm){
@@ -1140,7 +1171,7 @@ function panel(title,dateLbl,sub,d1,d2,cls){
     let st=0,people='';
     state.emp.filter(e=>e.pvz===n).forEach(e=>{
       const s=sumUnpaidRange(e.id,d1,d2);st+=s;
-      people+='<div class="prow"><span>'+esc(e.name)+'</span><b>'+fmt(s)+' ₽</b><button type="button" class="mini paid" data-act="pay-emp" data-emp="'+e.id+'" aria-label="Отметить оплату: '+esc(e.name)+'">Оплата</button></div>';
+      people+='<div class="prow"><span>'+esc(e.name)+'</span><button type="button" class="sbp-amount sbp-trigger" data-act="sbp-open" data-emp="'+esc(e.id)+'" data-period="'+cls+'" aria-label="Подготовить перевод: '+esc(e.name)+', '+fmt(s)+' ₽"><b>'+fmt(s)+' ₽ ↗</b></button><button type="button" class="mini paid" data-act="pay-emp" data-emp="'+e.id+'" aria-label="Отметить оплату: '+esc(e.name)+'">Оплата</button></div>';
     });
     grand+=st;
     rows+='<section class="pay-group"><div class="psub"><span>'+esc(state.pvz[n])+'</span><b>'+fmt(st)+' ₽</b></div>'+(people||'<div class="empty-state">Нет сотрудников</div>')+'</section>';
@@ -1276,6 +1307,53 @@ function openEmpEdit(id){
   setTimeout(()=>$('#ee-name').focus(),120);
 }
 function closeEmpEdit(){$('#emp-edit').classList.remove('open');syncLock();}
+let sbpDraft=null;
+function buildSbpDraft(empId,period){
+  const employee=empById(empId);if(!employee||!['mid','end'].includes(period))return null;
+  const dm=dim(view.y,view.m),first=period==='mid'?1:16,last=period==='mid'?15:dm;
+  const sum=Math.round(sumUnpaidRange(empId,first,last)*100)/100;
+  const phone=normalizePhone(employee.phone)||'',bank=String(employee.bank??'').trim();
+  return {empId,period,name:employee.name,month:MONTHS[view.m]+' '+view.y,first,last,sum,phone,bank,
+    rawPhone:String(employee.phone??'').trim(),valid:Number.isFinite(sum)&&sum>0&&!!phone&&!!bank};
+}
+function openSbp(empId,period){
+  const draft=buildSbpDraft(empId,period);if(!draft)return;
+  sbpDraft=draft;
+  $('#sbp-title').textContent=draft.period==='mid'?'Аванс · СБП':'Зарплата · СБП';
+  $('#sbp-emp').textContent=draft.name+' · '+draft.month;
+  $('#sbp-period').textContent='К выплате за '+draft.first+'–'+draft.last+' число';
+  $('#sbp-total').textContent=rub(draft.sum);
+  $('#sbp-phone').value=draft.phone||draft.rawPhone;
+  $('#sbp-bank').value=draft.bank;
+  $('#sbp-amount').value=Number.isFinite(draft.sum)&&draft.sum>0?String(draft.sum.toFixed(2)).replace(/\.00$/,'').replace('.',','):'';
+  const warning=[];
+  if(!draft.phone)warning.push('Укажи корректный российский номер телефона.');
+  if(!draft.bank)warning.push('Укажи банк получателя.');
+  if(!Number.isFinite(draft.sum)||draft.sum<=0)warning.push('Нет положительной суммы к переводу за этот период.');
+  $('#sbp-warning').textContent=warning.join(' ');
+  $('#sbp-warning').hidden=warning.length===0;
+  $('#sbp-edit').hidden=!!draft.phone&&!!draft.bank;
+  $('#sbp-actions').hidden=!draft.valid;
+  $('#sbp-help').hidden=!draft.valid;
+  $('#sbp-app').setAttribute('href',draft.valid?'shortcuts://run-shortcut?name='+encodeURIComponent('Табель Ozon')+'&input=text&text='+encodeURIComponent(draft.phone):'#');
+  $('#sbp-mark').dataset.emp=empId;
+  document.querySelectorAll('#sbp-modal [data-act="sbp-copy"]').forEach(btn=>{btn.disabled=!$('#sbp-'+btn.dataset.field).value;});
+  $('#sbp-modal').classList.add('open');document.body.classList.add('lock');
+}
+function closeSbp(){$('#sbp-modal').classList.remove('open');sbpDraft=null;syncLock();}
+async function copySbpField(field,btn){
+  if(!['phone','bank','amount'].includes(field))return;
+  const input=$('#sbp-'+field),value=input.value;
+  if(!value)return;
+  let copied=false;
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(value);copied=true;}}catch(e){}
+  if(!copied){
+    input.focus();input.select();input.setSelectionRange(0,value.length);
+    try{copied=document.execCommand('copy');}catch(e){}
+  }
+  toast(copied?'Скопировано':'Выдели и скопируй значение вручную');
+  if(copied){const old=btn.textContent;btn.textContent='Готово';setTimeout(()=>{btn.textContent=old;},900);}
+}
 function openCloudSetup(){
   const cfg=getGistCfg();
   if(cfg){
@@ -1407,7 +1485,13 @@ document.addEventListener('click',e=>{
     closePen();
     popCell(pen.k);toast('Очищено ✔');
   }
+  else if(a==='sbp-open')openSbp(el.dataset.emp,el.dataset.period);
+  else if(a==='sbp-close')closeSbp();
+  else if(a==='sbp-edit'){const id=sbpDraft?.empId;closeSbp();if(id)openEmpEdit(id);}
+  else if(a==='sbp-copy')copySbpField(el.dataset.field,el);
+  else if(a==='sbp-app'){if(!sbpDraft?.valid)e.preventDefault();}
   else if(a==='pay-emp'){
+    if($('#sbp-modal').classList.contains('open'))closeSbp();
     const empId=el.dataset.emp;
     const e=empById(empId);
     if(!e) return;
@@ -1607,12 +1691,12 @@ $('#ee-phone').addEventListener('blur',e=>{const p=normalizePhone(e.target.value
 $('#rate').addEventListener('input',e=>{const v=parseNum(e.target.value);if(v!==null&&v>0){state.rate=v;persist();}});
 $('#p-amount').addEventListener('input',updatePenPrev);
 $('#p-sub-amount').addEventListener('input',updatePenPrev);
-['overlay','penalty','emp-info','emp-edit','cloud-setup','pay-modal'].forEach(id=>{
+['overlay','penalty','emp-info','emp-edit','cloud-setup','pay-modal','sbp-modal'].forEach(id=>{
   const ov=$('#'+id);let backdropPressed=false;
   ov.addEventListener('pointerdown',e=>{backdropPressed=e.target===ov;});
-  ov.addEventListener('click',e=>{if(backdropPressed&&e.target===ov){ov.classList.remove('open');syncLock();}backdropPressed=false;});
+  ov.addEventListener('click',e=>{if(backdropPressed&&e.target===ov){if(id==='sbp-modal')closeSbp();else{ov.classList.remove('open');syncLock();}}backdropPressed=false;});
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeM();closePen();closeEmpInfo();closeEmpEdit();closeCloudSetup();$('#pay-modal').classList.remove('open');syncLock();}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeM();closePen();closeEmpInfo();closeEmpEdit();closeCloudSetup();closeSbp();$('#pay-modal').classList.remove('open');syncLock();}});
 $('#imp').addEventListener('change',e=>{
   const f=e.target.files[0];if(!f)return;const r=new FileReader();
   r.onload=()=>{try{const s=JSON.parse(r.result);if(!s.emp||!s.pvz||!s.shifts)throw 0;
