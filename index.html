@@ -461,6 +461,58 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--teal);outline
 .split-sums .shift-count{background:var(--accent-bg)}
 .split-sums .shift-count b{color:var(--teal);font-variant-numeric:tabular-nums}
 @media(max-width:740px){.sums.split-sums{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.split-sums .chip{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:3px;padding:7px 8px;line-height:1.25}.split-sums .chip b{text-align:left;font-size:12px}.split-sums .shift-count b{font-size:16px}}
+/* Compact schedule only: preserve the rest of the app and all controls. */
+#screen-schedule .section-head{margin:10px 0 7px;gap:6px}
+#screen-schedule .section-head h2{font-size:20px;letter-spacing:-.02em}
+#screen-schedule .section-head .period-label{display:none}
+#screen-schedule .mini{min-height:32px;padding:5px 8px;font-size:12px;border-radius:7px}
+#screen-schedule .pvz-picker{gap:5px;margin-bottom:7px}
+#screen-schedule .pvz-choice{min-height:33px;padding:6px 10px;font-size:12px;border-radius:8px}
+#screen-schedule .help{margin-bottom:8px;padding:0 9px;border-radius:8px}
+#screen-schedule .help summary{padding:5px 0;min-height:29px;font-size:11px}
+#screen-schedule .pvz-block{margin-bottom:13px}
+#screen-schedule .pvz-head{padding:8px 10px;gap:5px;margin-bottom:6px;border-radius:10px}
+#screen-schedule .pvz-head h2{font-size:17px}
+#screen-schedule .pvz-total{font-size:11px;gap:4px;margin:0;flex:1 1 auto;width:auto}
+#screen-schedule .pvz-total b{font-size:14px}
+#screen-schedule .pvz-stats{width:auto;margin:0;flex:0 1 auto}
+#screen-schedule .pvz-stats[open]{width:100%;flex-basis:100%}
+#screen-schedule .pvz-stats summary{min-height:25px;padding:4px 0;font-size:11px}
+#screen-schedule .pvz-detail,#screen-schedule .emp-detail{font-size:11px;line-height:1.45;margin:2px 0 4px}
+#screen-schedule .date-tools{padding-top:5px;gap:4px}
+#screen-schedule .date-tools span{font-size:11px;width:auto;margin-right:0}
+#screen-schedule .date-tools .mini{min-height:31px;padding:4px 7px;font-size:11px}
+#screen-schedule .emp{padding:8px 10px;border-radius:10px;margin-bottom:6px}
+#screen-schedule .emp-top{gap:5px}
+#screen-schedule .ename-wrap{gap:5px}
+#screen-schedule .ename-wrap .av{width:26px;height:26px;border-radius:7px;font-size:12px}
+#screen-schedule .ename{font-size:14px}
+#screen-schedule .pvz-tools,#screen-schedule .tools{gap:4px}
+#screen-schedule .item-menu summary{width:32px;height:32px;border-radius:7px}
+#screen-schedule .sums.split-sums{gap:4px;margin-top:6px}
+#screen-schedule .split-sums .chip{padding:5px 7px;border-radius:6px;gap:2px;font-size:10px;line-height:1.2}
+#screen-schedule .split-sums .chip b{font-size:12px;line-height:1.2}
+#screen-schedule .strip{gap:4px;margin-top:5px;padding:4px 2px 5px}
+#screen-schedule .cell{width:46px;flex:0 0 46px;height:53px;border-radius:7px;gap:1px}
+#screen-schedule .cell i{font-size:9px}
+#screen-schedule .cell b{font-size:15px}
+#screen-schedule .cell u{font-size:9px}
+#screen-schedule .cell .sub-label{font-size:6px}
+#screen-schedule .cell.has-sub{padding-top:6px}
+#screen-schedule .cell.half-start{margin-left:3px}
+#screen-schedule .employee-stats summary{min-height:22px;padding:3px 0 0;font-size:10px}
+@media(max-width:740px){
+ #screen-schedule .section-head h2{font-size:18px}
+ #screen-schedule .pvz-head{padding:7px 8px}
+ #screen-schedule .emp{padding:7px 8px}
+ #screen-schedule .sums.split-sums{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ #screen-schedule .split-sums .shift-count{flex-direction:row;align-items:baseline;justify-content:space-between;gap:3px}
+ #screen-schedule .split-sums .shift-count b{font-size:13px;flex-shrink:0}
+ #screen-schedule .split-sums .chip:not(.shift-count){padding:4px 6px}
+ #screen-schedule .cell{width:44px;flex-basis:44px;height:51px}
+ #screen-schedule .date-tools .mini{font-size:10.5px;padding:4px 6px}
+}
+@media(max-width:350px){#screen-schedule .split-sums .shift-count{flex-direction:column;align-items:flex-start;gap:1px}#screen-schedule .split-sums .chip{padding:4px 5px}#screen-schedule .split-sums .chip b{font-size:11px}#screen-schedule .pvz-tools{margin-left:auto}}
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
