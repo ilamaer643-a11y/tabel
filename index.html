@@ -838,6 +838,111 @@ body{background:var(--page-glow),var(--bg);background-attachment:fixed}
   scroll-snap-align:none;
   box-shadow:inset 0 1px 0 var(--glass-highlight),0 1px 2px var(--glass-bottom);
 }
+/* One browser-native horizontal scrolling surface per PVZ.
+   Employee controls stay fixed horizontally; all dates share one scroll layer. */
+#screen-schedule .pvz-calendar{
+  --calendar-width:100%;
+  --emp-pad-x:10px;
+  --emp-pad-y:8px;
+  width:100%;
+  min-width:0;
+  overflow-x:auto;
+  overflow-y:hidden;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-x:none;
+  scroll-snap-type:none;
+  scroll-behavior:auto;
+  scrollbar-width:thin;
+  scrollbar-color:var(--line) transparent;
+  touch-action:pan-x pan-y;
+  overflow-anchor:none;
+}
+.pvz-calendar::-webkit-scrollbar{height:4px}
+.pvz-calendar::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px}
+.pvz-calendar-track{width:max-content;min-width:100%}
+#screen-schedule .pvz-calendar .emp{
+  display:grid;
+  grid-template-columns:1fr;
+  grid-template-rows:auto auto auto auto;
+  width:100%;
+  min-width:0;
+  padding:0;
+  border:0;
+  background:none;
+  box-shadow:none;
+  contain:none;
+  overflow:visible;
+}
+#screen-schedule .pvz-calendar .emp::before{
+  content:'';
+  box-sizing:border-box;
+  grid-column:1;
+  grid-row:1/5;
+  position:sticky;
+  left:0;
+  justify-self:start;
+  align-self:stretch;
+  width:var(--calendar-width);
+  max-width:100%;
+  min-width:0;
+  border-radius:10px;
+  border:1px solid var(--glass-border);
+  background:var(--glass-card);
+  box-shadow:var(--glass-panel-depth);
+  pointer-events:none;
+  z-index:0;
+}
+#screen-schedule .pvz-calendar .emp:hover::before{border-color:var(--glass-blue-border)}
+#screen-schedule .pvz-calendar .emp-top,
+#screen-schedule .pvz-calendar .sums,
+#screen-schedule .pvz-calendar .employee-stats{
+  position:sticky;
+  left:0;
+  grid-column:1;
+  justify-self:start;
+  width:var(--calendar-width);
+  max-width:100%;
+  min-width:0;
+  padding-left:calc(var(--emp-pad-x) + 1px);
+  padding-right:calc(var(--emp-pad-x) + 1px);
+  z-index:2;
+}
+#screen-schedule .pvz-calendar .emp-top{grid-row:1;padding-top:calc(var(--emp-pad-y) + 1px)}
+#screen-schedule .pvz-calendar .sums{grid-row:2}
+#screen-schedule .pvz-calendar .strip{
+  grid-column:1;
+  grid-row:3;
+  position:relative;
+  justify-self:start;
+  width:max-content;
+  max-width:none;
+  min-width:0;
+  overflow:visible;
+  contain:none;
+  padding-left:calc(var(--emp-pad-x) + 3px);
+  padding-right:calc(var(--emp-pad-x) + 3px);
+  -webkit-overflow-scrolling:auto;
+  z-index:1;
+}
+#screen-schedule .pvz-calendar .employee-stats{
+  grid-row:4;
+  padding-bottom:calc(var(--emp-pad-y) + 1px);
+}
+#screen-schedule .pvz-calendar .employee-stats[open]{margin-top:3px}
+.menu-body.calendar-menu-float{
+  position:fixed;
+  z-index:80;
+  right:auto;
+  top:var(--calendar-menu-top,0px);
+  left:var(--calendar-menu-left,0px);
+  max-height:calc(100dvh - 100px);
+  overflow:auto;
+}
+/* On phones the same compact padding is used as before. */
+@media(max-width:740px){
+  #screen-schedule .pvz-calendar{--emp-pad-x:8px;--emp-pad-y:7px;scrollbar-width:none}
+  .pvz-calendar::-webkit-scrollbar{display:none}
+}
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
@@ -1123,7 +1228,7 @@ let state=load();
 let gistOn=false, gistReady=false, syncInterval=null, isRemoteUpdate=false;
 const scrollByMonth=new Map();
 let renderedMonth=null, lastScrollAt=0;
-const stripGroups=new WeakMap();
+let calendarResizeObserver=null, calendarMenu=null;
 const DIRTY_LS='dkbz_gist_pending_v1';
 const BASE_LS='dkbz_gist_pending_base_v1';
 let lastLocalSnapshot=JSON.stringify(state), pendingBase=null;
@@ -1285,51 +1390,22 @@ function initGist(){
   if(cloudDirty){try{pendingBase=JSON.parse(localStorage.getItem(BASE_LS));if(pendingBase&&Array.isArray(pendingBase.emp))pendingBase.emp=normalizeEmployeePhones(pendingBase.emp);}catch(e){pendingBase=null;}}
   setCloudStatus('boot','синхр…');syncCloud();syncInterval=setInterval(syncCloud,8000);
 }
-// One native scroll leader per PVZ. Its followers can never echo a programmatic
-// scroll back to the leader (including late WebKit momentum scroll events).
-function clampStripLeft(group, strip){
-  if(group.maxLeft===null)group.maxLeft=Math.max(0,strip.scrollWidth-strip.clientWidth);
-  return Math.max(0,Math.min(strip.scrollLeft,group.maxLeft));
-}
-function cancelStripFrame(group){
-  if(group.frame){cancelAnimationFrame(group.frame);group.frame=0;}
-}
-function setStripLeft(strip,left){
-  // The browser clamps the position to the actual scrollable width.
-  if(Math.abs(strip.scrollLeft-left)>.25)strip.scrollLeft=left;
-}
-function claimStripLeader(group,strip){
-  if(group.leader===strip)return;
-  cancelStripFrame(group);
-  group.leader=strip;
-  group.maxLeft=null;
-  group.lastApplied=NaN;
-}
-function alignStripFollowers(group,leader,left){
-  // Cache group membership and avoid querying the DOM or checking layout
-  // on every scroll event. Do the reads before any scrollLeft writes.
-  const followers=group.strips.filter(s=>s!==leader&&Math.abs(s.scrollLeft-left)>.25);
-  for(const strip of followers)strip.scrollLeft=left;
-}
-function queueStripSync(group,strip){
-  if(group.leader!==strip||group.frame)return;
-  group.frame=requestAnimationFrame(()=>{
-    group.frame=0;
-    if(group.leader!==strip||!group.block.isConnected||group.block.hidden||activeScreen!=='schedule')return;
-    const left=clampStripLeft(group,strip);
-    if(Math.abs(left-group.lastApplied)<.25)return;
-    group.lastApplied=left;
-    alignStripFollowers(group,strip,left);
-  });
+// One real scroll view per PVZ. There are no followers and no per-frame
+// scrollLeft writes: WebKit moves all calendar rows in the same native layer.
+function updateCalendarWidth(calendar){
+  const width=calendar.clientWidth;
+  if(width>0&&calendar._viewportWidth!==width){
+    calendar._viewportWidth=width;
+    calendar.style.setProperty('--calendar-width',width+'px');
+  }
 }
 function saveAllStripScrolls(){
   if(!renderedMonth)return;
   const positions=new Map(scrollByMonth.get(renderedMonth)||[]);
   document.querySelectorAll('.pvz-block').forEach(block=>{
-    const group=stripGroups.get(block),first=block.querySelector('.strip');
-    const strip=group?.leader||first;
-    if(strip&&strip.getClientRects().length){
-      positions.set(block.dataset.pvz,group?clampStripLeft(group,strip):Math.max(0,strip.scrollLeft));
+    const calendar=block.querySelector('.pvz-calendar');
+    if(calendar&&calendar.getClientRects().length){
+      positions.set(block.dataset.pvz,Math.max(0,Math.min(calendar.scrollLeft,calendar.scrollWidth-calendar.clientWidth)));
     }
   });
   scrollByMonth.set(renderedMonth,positions);
@@ -1337,80 +1413,88 @@ function saveAllStripScrolls(){
 function restoreAllStripScrollsSync(){
   const positions=scrollByMonth.get(monthKey());
   document.querySelectorAll('.pvz-block').forEach(block=>{
-    const group=stripGroups.get(block);
-    if(!group||!block.getClientRects().length)return;
-    cancelStripFrame(group);
-    // Restore every row in one pass with no live leader. Any delayed events
-    // caused by the restoration will be ignored until the next real gesture.
-    group.leader=null;group.maxLeft=null;group.lastApplied=NaN;
+    const calendar=block.querySelector('.pvz-calendar');
+    if(!calendar||!calendar.getClientRects().length)return;
+    updateCalendarWidth(calendar);
     const left=positions?.get(block.dataset.pvz);
     if(left!==undefined){
-      const first=group.strips[0];
-      if(first){
-        group.maxLeft=Math.max(0,first.scrollWidth-first.clientWidth);
-        alignStripFollowers(group,null,Math.max(0,Math.min(left,group.maxLeft)));
-      }
+      const target=Math.max(0,Math.min(left,calendar.scrollWidth-calendar.clientWidth));
+      if(Math.abs(calendar.scrollLeft-target)>.5)calendar.scrollLeft=target;
     }
   });
 }
 function setupSyncScroll(){
-  document.querySelectorAll('.pvz-block').forEach(block=>{
-    if(stripGroups.has(block))return;
-    const strips=Array.from(block.querySelectorAll('.strip'));
-    if(!strips.length)return;
-    const group={block,strips,leader:null,frame:0,maxLeft:null,lastApplied:NaN};
-    stripGroups.set(block,group);
-    strips.forEach(strip=>{
-      const claim=()=>claimStripLeader(group,strip);
-      // A new physical interaction may take over. Native touch inertia remains
-      // on that same row; passive listeners do not intercept the browser pan.
-      strip.addEventListener('pointerdown',claim,{passive:true});
-      strip.addEventListener('touchstart',claim,{passive:true});
-      strip.addEventListener('wheel',e=>{if(e.deltaX||e.shiftKey)claim();},{passive:true});
-      strip.addEventListener('focusin',claim);
-      strip.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','Home','End','PageUp','PageDown'].includes(e.key))claim();});
-      strip.addEventListener('scroll',()=>{
-        if(group.leader!==strip||!block.isConnected||block.hidden||activeScreen!=='schedule')return;
-        lastScrollAt=Date.now();
-        queueStripSync(group,strip);
-      },{passive:true});
-      // Make sure any last subpixel changes are applied after inertial motion.
-      strip.addEventListener('scrollend',()=>{
-        if(group.leader===strip&&block.isConnected&&!block.hidden&&activeScreen==='schedule'){
-          group.lastApplied=NaN;
-          queueStripSync(group,strip);
-        }
-      },{passive:true});
+  if(calendarResizeObserver)calendarResizeObserver.disconnect();
+  else if(typeof ResizeObserver==='function'){
+    calendarResizeObserver=new ResizeObserver(entries=>{
+      for(const entry of entries)updateCalendarWidth(entry.target);
     });
+  }
+  document.querySelectorAll('.pvz-calendar').forEach(calendar=>{
+    updateCalendarWidth(calendar);
+    if(calendarResizeObserver)calendarResizeObserver.observe(calendar);
+    calendar.addEventListener('scroll',()=>{
+      lastScrollAt=Date.now();
+      if(calendarMenu&&calendarMenu.calendar===calendar)closeCalendarMenu();
+    },{passive:true});
   });
 }
 function jumpDate(block,day){
   if(!block)return;
-  const group=stripGroups.get(block),first=group?.strips[0];
-  if(!first)return;
-  const cell=first.querySelector(`.cell[data-d="${day}"]`);if(!cell)return;
-  const maxLeft=Math.max(0,first.scrollWidth-first.clientWidth);
-  const target=Math.max(0,Math.min(maxLeft,first.scrollLeft+cell.getBoundingClientRect().left-first.getBoundingClientRect().left-2));
-  const leader=group.leader||first;
-  claimStripLeader(group,leader);
-  group.maxLeft=maxLeft;group.lastApplied=NaN;
+  const calendar=block.querySelector('.pvz-calendar');
+  if(!calendar)return;
+  const strip=calendar.querySelector('.strip');
+  const first=strip?.querySelector('.cell'),cell=strip?.querySelector(`.cell[data-d="${day}"]`);
+  if(!first||!cell)return;
+  const target=Math.max(0,Math.min(calendar.scrollWidth-calendar.clientWidth,cell.getBoundingClientRect().left-first.getBoundingClientRect().left));
   lastScrollAt=Date.now();
-  // Only the leader animates; the others mirror its native scroll position.
-  // Never start independent smooth animations on each row.
-  if(typeof leader.scrollTo==='function'&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches&&Math.abs(leader.scrollLeft-target)>1){
-    leader.scrollTo({left:target,behavior:'smooth'});
-  }else{
-    setStripLeft(leader,target);
-    alignStripFollowers(group,leader,target);
-    group.lastApplied=target;
-  }
+  if(typeof calendar.scrollTo==='function'&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    calendar.scrollTo({left:target,behavior:'smooth'});
+  }else calendar.scrollLeft=target;
 }
 window.addEventListener('resize',()=>{
-  document.querySelectorAll('.pvz-block').forEach(block=>{
-    const group=stripGroups.get(block);
-    if(group){group.maxLeft=null;group.lastApplied=NaN;}
-  });
+  closeCalendarMenu();
+  document.querySelectorAll('.pvz-calendar').forEach(updateCalendarWidth);
 },{passive:true});
+
+// Employee dropdowns are portaled outside the shared overflow container so
+// even the final employee's menu remains fully visible and clickable.
+function closeCalendarMenu(){
+  if(!calendarMenu)return;
+  const {menu,body}=calendarMenu;
+  calendarMenu=null;
+  body.classList.remove('calendar-menu-float');
+  body.style.removeProperty('--calendar-menu-top');
+  body.style.removeProperty('--calendar-menu-left');
+  if(menu.isConnected){
+    menu.appendChild(body);
+    menu.open=false;
+  }else body.remove();
+}
+function openCalendarMenu(menu){
+  if(calendarMenu?.menu===menu)return;
+  closeCalendarMenu();
+  const body=menu.querySelector('.menu-body'),summary=menu.querySelector('summary');
+  const calendar=menu.closest('.pvz-calendar');
+  if(!body||!summary||!calendar)return;
+  const rect=summary.getBoundingClientRect();
+  calendarMenu={menu,body,calendar};
+  body.classList.add('calendar-menu-float');
+  document.body.appendChild(body);
+  const w=body.offsetWidth,h=body.offsetHeight;
+  const bottom=Math.max(12,window.innerHeight-(window.innerWidth<=740?78:10));
+  const top=Math.max(9,Math.min(rect.bottom+6+h<=bottom?rect.bottom+6:rect.top-h-6,bottom-h));
+  const left=Math.max(9,Math.min(rect.right-w,window.innerWidth-w-9));
+  body.style.setProperty('--calendar-menu-top',top+'px');
+  body.style.setProperty('--calendar-menu-left',left+'px');
+}
+document.addEventListener('toggle',e=>{
+  const menu=e.target;
+  if(!menu.matches('.pvz-calendar .item-menu'))return;
+  if(menu.open)openCalendarMenu(menu);
+  else if(calendarMenu?.menu===menu)closeCalendarMenu();
+},true);
+window.addEventListener('scroll',closeCalendarMenu,{passive:true});
 
 
 function updateCell(empId, day){
@@ -1567,7 +1651,7 @@ function pvzHTML(n,dm){
    +'<div class="date-tools"><span>К дате:</span><button class="mini" data-act="jump-date" data-day="1">1-е</button><button class="mini" data-act="jump-date" data-day="16">16-е</button>'
    +(view.y===new Date().getFullYear()&&view.m===new Date().getMonth()?'<button class="mini" data-act="jump-date" data-day="'+new Date().getDate()+'">Сегодня</button>':'')
    +'<button class="mini" data-act="jump-date" data-day="'+dm+'">Конец месяца</button></div></div>'
-   +(rows||'<div class="empty-state">Нет сотрудников. Добавьте сотрудника, чтобы вести график.</div>')+'</div>';
+   +(rows?'<div class="pvz-calendar"><div class="pvz-calendar-track">'+rows+'</div></div>':'<div class="empty-state">Нет сотрудников. Добавьте сотрудника, чтобы вести график.</div>')+'</div>';
 }
 function panel(title,dateLbl,sub,d1,d2,cls){
   let rows='',grand=0;
@@ -1584,6 +1668,7 @@ function panel(title,dateLbl,sub,d1,d2,cls){
    +'<div class="ptotal"><span>Всего к выплате</span><b>'+fmt(grand)+' ₽</b></div>'+rows+'</div>';
 }
 function renderAll(){
+  closeCalendarMenu();
   saveAllStripScrolls();
   const dm=dim(view.y,view.m);
   $('#mtitle').textContent=MONTHS[view.m]+' '+view.y;
@@ -1806,7 +1891,7 @@ document.addEventListener('pointerdown',e=>{
     e.preventDefault(); // Не даём Safari/Chromium фокусировать кнопку и прокручивать её в экран.
     if(cellPending&&(cellPending.emp!==c.dataset.emp||cellPending.d!==+c.dataset.d||cellPending.month!==monthKey()))firePending();
     if(press)clearTimeout(press.timer);
-    const strip=c.closest('.strip');const p={id:e.pointerId,emp:c.dataset.emp,d:+c.dataset.d,month:monthKey(),x:e.clientX,y:e.clientY,left:strip.scrollLeft,strip,moved:false,long:false};
+    const strip=c.closest('.pvz-calendar')||c.closest('.strip');const p={id:e.pointerId,emp:c.dataset.emp,d:+c.dataset.d,month:monthKey(),x:e.clientX,y:e.clientY,left:strip.scrollLeft,strip,moved:false,long:false};
     p.timer=setTimeout(()=>{if(press===p&&!p.moved&&p.month===monthKey()&&Math.abs(p.strip.scrollLeft-p.left)<8){firePending();p.long=true;runLong(p.emp,p.d);}},430);press=p;return;
   }
   firePending();const n=e.target.closest('.ename');if(n){e.preventDefault();if(namePress)clearTimeout(namePress.timer);const p={id:e.pointerId,emp:n.dataset.emp,x:e.clientX,y:e.clientY,moved:false,long:false};p.timer=setTimeout(()=>{if(namePress===p&&!p.moved){p.long=true;openEmpEdit(p.emp);}},430);namePress=p;}
@@ -2141,11 +2226,11 @@ function refreshPvzPicker(){
   document.querySelectorAll('.pvz-block').forEach(block=>block.hidden=selectedPvz!==''&&selectedPvz!==block.dataset.pvz);
 }
 function pickPvz(id){
-  firePending();saveAllStripScrolls();selectedPvz=id;refreshPvzPicker();restoreAllStripScrollsSync();
+  closeCalendarMenu();firePending();saveAllStripScrolls();selectedPvz=id;refreshPvzPicker();restoreAllStripScrollsSync();
 }
 function showScreen(name){
   if(!['overview','schedule','payments','settings'].includes(name))return;
-  firePending();
+  closeCalendarMenu();firePending();
   if(activeScreen==='schedule')saveAllStripScrolls();
   activeScreen=name;
   document.querySelectorAll('.screen').forEach(el=>el.hidden=el.id!=='screen-'+name);
