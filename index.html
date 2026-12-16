@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0C1512">
+<meta name="theme-color" content="#10192D">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Табель ПВЗ · DKBZ</title>
@@ -354,6 +354,108 @@ html{scroll-behavior:auto;overflow-anchor:none}body{font-size:13px;background:ra
 }
 @media(max-width:380px){.nav{width:100%;justify-content:space-between}.analytics-toggle #a-team{max-width:90px}.tools{width:100%}}
 .push-check{display:flex;align-items:center;gap:8px;font-size:12px;margin:8px 0;cursor:pointer}.push-check input{width:17px;height:17px;accent-color:var(--teal)}.push-state{font-size:11px;color:var(--mut);padding:8px;background:var(--panel2);border-radius:8px;margin:10px 0;line-height:1.45;overflow-wrap:anywhere}.push-state[data-error="true"]{color:var(--red)}.push-help{font-size:10px;line-height:1.45;color:var(--mut);margin:8px 0}.push-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.push-actions .btn{flex:1}.push-actions .btn:disabled{opacity:.5;cursor:wait}
+/* Screen-based UI. Data, storage and integrations remain in the original app. */
+:root{--bg:#10151d;--panel:#1a222e;--panel2:#121a25;--ink:#f3f6fb;--mut:#a9b5c7;--line:#303d4d;--teal:#7aaaff;--green:#73dda5;--amber:#f6cb79;--red:#ff949c;--pen:var(--red);--yellow:#f6cb79;--accent-bg:#253c60;--shadow:none;color-scheme:dark}
+[data-theme="light"]{--bg:#f4f6fa;--panel:#fff;--panel2:#f0f3f8;--ink:#17243a;--mut:#52647c;--line:#dce3ed;--teal:#285cac;--green:#187b50;--amber:#8b5a10;--red:#b12f45;--pen:var(--red);--yellow:#8b5a10;--accent-bg:#e8f0ff;--shadow:none;color-scheme:light}
+@media(prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f4f6fa;--panel:#fff;--panel2:#f0f3f8;--ink:#17243a;--mut:#52647c;--line:#dce3ed;--teal:#285cac;--green:#187b50;--amber:#8b5a10;--red:#b12f45;--pen:var(--red);--yellow:#8b5a10;--accent-bg:#e8f0ff;--shadow:none;color-scheme:light}}
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{background:var(--bg);font:14px/1.45 'Golos Text',system-ui,sans-serif}
+button,input,summary{font-family:inherit}
+button,summary{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+.top{position:sticky;top:0;background:var(--panel)!important;padding:12px max(24px,env(safe-area-inset-right)) 12px max(24px,env(safe-area-inset-left));padding-top:max(12px,env(safe-area-inset-top));border-bottom:1px solid var(--line);box-shadow:none;gap:12px}
+.brand{gap:10px}.brand h1{font-size:17px;letter-spacing:-.02em;line-height:1.2}.brand span{font-size:12px}.logo{background:#356be5;color:white;width:38px;height:38px;border-radius:11px;font-size:19px}
+.nav{width:auto;flex:0 1 auto;gap:10px;justify-content:flex-end;align-items:center}
+.cstat,.paychip{font:600 12px 'Golos Text',sans-serif;min-height:32px;padding:5px 10px;white-space:nowrap;cursor:pointer}
+.cstat.on{color:var(--green)}.cstat.on .d{animation:none}
+.mnav{padding:0 4px;gap:4px;border-radius:11px}.mnav b{font:700 14px 'Golos Text',sans-serif;min-width:122px}.mnav button{width:38px;height:38px;font-size:23px}
+.tabs{position:sticky;top:63px;z-index:45;display:flex;justify-content:center;gap:8px;padding:9px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+.tab{display:flex;align-items:center;justify-content:center;gap:9px;min-width:120px;padding:10px 15px;min-height:44px;border-radius:10px;font-size:14px;font-weight:650;color:var(--mut)}
+.tab.active{background:var(--accent-bg);color:var(--teal);font-weight:800}
+.tab-icon{width:20px;height:20px;display:grid;place-items:center;flex-shrink:0;font:700 17px/1 'Golos Text',sans-serif}
+.tab-overview{background:linear-gradient(currentColor,currentColor) left top/8px 8px no-repeat,linear-gradient(currentColor,currentColor) right top/8px 8px no-repeat,linear-gradient(currentColor,currentColor) left bottom/8px 8px no-repeat,linear-gradient(currentColor,currentColor) right bottom/8px 8px no-repeat;border-radius:2px;opacity:.85}
+.tab-schedule{border:2px solid currentColor;border-radius:4px;position:relative;background:linear-gradient(currentColor,currentColor) 0 4px/100% 2px no-repeat}
+.tab-schedule::after{content:'';width:3px;height:3px;margin-top:8px;background:currentColor;box-shadow:-5px 0 currentColor,5px 0 currentColor}
+.tab-payments{border:1.5px solid currentColor;border-radius:50%;font-size:14px}
+.tab-settings{font-size:15px;letter-spacing:1px}
+.app{max-width:1120px;padding:10px 24px 48px;min-height:70vh;margin:auto}
+.screen{min-width:0}
+.section-head{margin:18px 0 14px;gap:12px;align-items:center}
+.section-head h2{font:800 27px/1.15 'Golos Text',system-ui,sans-serif;letter-spacing:-.035em}
+.section-head.compact{margin-top:24px}.section-head.compact h2{font-size:19px;letter-spacing:-.02em}
+.period-label{font-size:13px;margin-top:5px;color:var(--mut)}
+.mini{font:650 13px/1.3 'Golos Text',system-ui,sans-serif;min-height:38px;border-radius:9px;padding:8px 12px;color:var(--ink);background:var(--panel2)}
+.mini.accent{background:var(--accent-bg);color:var(--teal);border-color:transparent}
+.mini.paid{border-color:var(--line);color:var(--teal);background:var(--accent-bg)}
+.text-action{font-size:13px;color:var(--teal);font-weight:700;min-height:36px;text-align:left}
+.stats{grid-template-columns:1.2fr 1fr 1fr;gap:12px;padding:0}
+.stat{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:17px;box-shadow:none;display:flex;flex-direction:column;justify-content:flex-start;gap:6px;min-width:0}
+.stat span{font-size:13px;line-height:1.3;min-height:0;color:var(--mut)}
+.stat b{font:800 clamp(21px,3vw,32px)/1.2 'Golos Text',system-ui,sans-serif;letter-spacing:-.035em;white-space:normal;overflow-wrap:anywhere;margin:2px 0 0}
+.stat small{font-size:11px;color:var(--mut)}.s-b{background:var(--accent-bg);border-color:transparent}.s-b b{color:var(--ink)}
+.s-b .text-action{min-height:26px;margin-top:auto}
+.analytics{border-radius:14px;padding:13px 15px;background:var(--panel);margin-top:13px}
+.analytics-toggle{grid-template-columns:minmax(0,1fr) auto 20px;min-height:39px;gap:10px}
+.analytics-toggle .analytics-title{font-size:16px}.analytics-toggle #a-team{font-size:12px;max-width:none;grid-column:auto;grid-row:auto}.analytics-arrow{grid-column:auto;grid-row:auto;width:20px;height:20px}
+.metrics{gap:9px;margin-top:11px}.metric{padding:12px;border-radius:10px}.metric span{font-size:12px}.metric b{font-size:18px}.progress-track{height:8px;margin:12px 0 6px}.progress-caption{font-size:12px}
+.overview-pvz{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.overview-card{display:flex;flex-direction:column;text-align:left;gap:7px;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.overview-card-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.overview-card-top strong{font-size:17px;white-space:normal;overflow-wrap:anywhere;line-height:1.25}.overview-card-top>span{font-size:24px;line-height:1;color:var(--teal)}
+.overview-meta{color:var(--mut);font-size:12px;margin-bottom:4px}.overview-due{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;color:var(--mut)}.overview-due b{color:var(--ink);font-size:15px;white-space:nowrap}.overview-due:last-child b{color:var(--amber)}
+.action-grid{display:grid;gap:1px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--line)}
+.action-row{display:flex;align-items:center;justify-content:space-between;gap:14px;text-align:left;min-height:62px;padding:12px 15px;background:var(--panel)}.action-row span{min-width:0}.action-row strong,.action-row small{display:block}.action-row strong{font-size:14px;font-weight:700}.action-row small{color:var(--mut);font-size:12px;margin-top:3px}.action-row i{font-style:normal;color:var(--teal);font-size:22px;flex-shrink:0}
+.action-row:hover,.overview-card:hover{background:var(--accent-bg)}
+.pvz-picker{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 13px}
+.pvz-choice{border:1px solid var(--line);background:var(--panel);color:var(--mut);border-radius:10px;min-height:42px;padding:9px 14px;font-weight:700;max-width:100%;overflow-wrap:anywhere}
+.pvz-choice[aria-pressed="true"]{background:var(--accent-bg);color:var(--teal);border-color:var(--teal)}
+.help{margin:0 0 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:0 12px}.help summary,.employee-stats summary,.pvz-stats summary{cursor:pointer;color:var(--mut);font-size:12px;font-weight:600;padding:9px 0;min-height:36px}
+.legend{font-size:12px;gap:8px 12px;padding:5px 0}.gesture-hint{font-size:12px;line-height:1.5;margin:6px 0 12px}
+.pvz-block{background:none;border:0;padding:0;margin:0 0 24px}
+.pvz-head{padding:13px 15px;margin:0 0 10px;border:1px solid var(--line);border-radius:13px;background:var(--panel);gap:10px;align-items:center}
+.pvz-head h2{font:800 20px/1.25 'Golos Text',system-ui,sans-serif;min-width:0;overflow-wrap:anywhere}.pvz-head h2::before{display:none}
+.pvz-tools,.tools{display:flex;gap:6px;align-items:center;flex-wrap:nowrap;width:auto;margin-left:auto}
+.pvz-total{font-size:13px;gap:5px;margin:0}.pvz-total b{font-size:18px}.pvz-detail,.emp-detail{font-size:12px;line-height:1.6;color:var(--mut);margin:3px 0 7px}
+.pvz-stats{width:100%;margin:-5px 0}.pvz-stats summary{padding:4px 0;min-height:28px}
+.date-tools{gap:6px;margin:0;padding-top:10px;border-top:1px solid var(--line);align-items:center;flex-wrap:wrap}.date-tools span{font-size:12px}.date-tools .mini{min-height:36px;padding:7px 10px;font-size:12px}
+.emp{overflow:visible;contain:style;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 10px;box-shadow:none}
+.emp-top{gap:8px;flex-wrap:nowrap}.ename-wrap{gap:8px;flex:1;min-width:0}.ename-wrap .av{width:35px;height:35px;border-radius:10px;font:800 15px 'Golos Text',system-ui;color:var(--teal);background:var(--accent-bg);box-shadow:none}.ename{font:800 16px/1.35 'Golos Text',system-ui,sans-serif;overflow-wrap:anywhere;min-width:0;padding:0}.tools{flex-shrink:0}
+.item-menu{position:relative;flex-shrink:0}.item-menu summary{list-style:none;display:grid;place-items:center;cursor:pointer;width:40px;height:38px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--ink);font-weight:800;letter-spacing:1px}.item-menu summary::-webkit-details-marker{display:none}.item-menu[open] summary{color:var(--teal);background:var(--accent-bg)}
+.menu-body{position:absolute;z-index:30;right:0;top:calc(100% + 6px);width:min(252px,calc(100vw - 42px));padding:5px;border:1px solid var(--line);border-radius:12px;background:var(--panel);box-shadow:0 10px 30px #0005}
+.menu-action{display:block;text-align:left;width:100%;padding:11px 10px;font-size:13px;min-height:40px;border-radius:7px}.menu-action:hover{background:var(--panel2)}.menu-action.danger{color:var(--red)}
+.sums{display:grid;grid-template-columns:.6fr 1fr 1fr 1fr;gap:7px;margin-top:12px}
+.chip{min-width:0;display:flex;flex-direction:column;gap:3px;border:0;background:var(--panel2);padding:8px 10px;border-radius:9px;font-size:11px;line-height:1.25}.chip b{font:800 14px/1.3 'Golos Text',system-ui,sans-serif;color:var(--ink);overflow-wrap:anywhere}.chip .c-b{color:var(--ink)!important}
+.strip{margin:9px 0 0;padding:6px 2px 8px;gap:6px;max-width:100%;contain:style}
+.cell{flex:0 0 56px;width:56px;height:66px;border-radius:9px;gap:3px}.cell i{font-size:11px;color:var(--mut)}.cell b{font-size:18px}.cell u{font-size:10px}.cell.has-pos,.cell.has-pen,.cell.has-sub,.cell.has-paid{box-shadow:none}.cell.has-paid::after{color:var(--teal)}.cell.today{outline-color:var(--teal)}
+.employee-stats summary{min-height:28px;padding:5px 0 0}.employee-stats[open]{border-top:1px solid var(--line);margin-top:3px}
+.pay-grid{gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.pay{background:var(--panel)!important;border:1px solid var(--line)!important;border-radius:15px;padding:16px}.pay h3{font-size:21px;text-transform:none;line-height:1.3}.pay small{font-size:11px;letter-spacing:.03em}.pay>span{font-size:13px}
+.ptotal{margin:13px 0 13px;border:0;background:var(--panel2);border-radius:11px;padding:13px;flex-wrap:wrap;gap:6px;font-size:13px}.ptotal b{font:800 24px/1.25 'Golos Text',system-ui,sans-serif;overflow-wrap:anywhere}
+.pay-group{margin-top:12px;border:1px solid var(--line);border-radius:11px;overflow:hidden}.psub{font-size:13px;padding:10px 12px;background:var(--panel2);align-items:center;gap:8px;color:var(--ink);font-weight:700}.psub b{white-space:nowrap;font-size:13px}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:9px;padding:10px 12px;font-size:13px;border-bottom:1px solid var(--line);align-items:center}.prow:last-child{border-bottom:0}.prow span{overflow-wrap:anywhere}.prow b{font-size:13px;white-space:nowrap}.prow .mini{min-height:34px;padding:6px 9px;font-size:12px}
+.settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.settings-card{min-width:0;border:1px solid var(--line);border-radius:14px;padding:15px;background:var(--panel)}.settings-card h3{font-size:16px;margin-bottom:12px}.settings-card .action-grid{border:0}.settings-card .action-row{padding:11px 1px}.ratebox{padding:0;border:0;background:none;margin:0;gap:8px;align-items:center}.rate-l h2{font:700 14px 'Golos Text',system-ui,sans-serif;margin:0}.rate-hint{font-size:12px;max-width:none;line-height:1.4}.rate-r{margin-left:auto}.rate-input-wrap{padding:8px 10px}#rate{color:var(--ink);font:700 19px 'Golos Text',system-ui,sans-serif;width:77px}
+.theme-switch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0}.t-btn{width:auto;height:auto;min-height:44px;padding:7px 2px;font:650 12px 'Golos Text',system-ui,sans-serif;border-radius:9px;color:var(--mut);box-shadow:none}.t-btn.active{background:var(--accent-bg);color:var(--teal);border-color:var(--teal)}
+.danger-zone{grid-column:1/-1}.danger-zone summary{cursor:pointer;color:var(--red);font-weight:700;font-size:14px}.danger-zone p{font-size:13px;color:var(--mut);margin:10px 0}.foot{margin:18px 0 0;border:0;color:var(--mut);font-size:12px;padding:0}
+.modal{background:var(--panel)!important;border-color:var(--line);border-radius:18px;max-height:calc(100dvh - 26px);padding:20px}.m-top b{font-size:18px;white-space:normal;overflow-wrap:anywhere}.m-top span{font-size:12px}.m-lbl{font-size:12px;text-transform:none;letter-spacing:0}.m-hint,.ei-hint,.push-help,.cs-steps,.cloud-note{font-size:12px;line-height:1.5}.btn{min-height:44px;border-radius:10px;padding:11px;font-size:14px}.btn.primary{background:#356be5;color:#fff;box-shadow:none}.btn.primary.pen{background:#b12f45}.btn.primary.sub{background:#e8af44;color:#1f180b}.fld,#m-amount,#p-amount,#p-sub-amount,#p-sub-note{font-family:'Golos Text',system-ui,sans-serif;font-size:16px}.push-check{font-size:13px}.push-state{font-size:13px}
+#toast{font-size:13px;background:var(--panel)!important;color:var(--ink);border-color:var(--teal);bottom:24px}
+@media(max-width:740px){
+ .top{padding:10px 14px; padding-top:max(10px,env(safe-area-inset-top));gap:8px;flex-wrap:wrap}.brand{gap:8px}.logo{width:33px;height:33px;font-size:16px}.brand h1{font-size:15px}.brand span{font-size:11px}.nav{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;justify-items:start}.cstat{position:absolute;right:12px;top:max(13px,env(safe-area-inset-top));min-height:29px;font-size:11px;max-width:44vw;padding:4px 8px;white-space:normal;text-align:left}.paychip{font-size:11px;min-height:31px;white-space:normal;line-height:1.25;text-align:left;padding:5px 7px}.mnav{justify-self:end}.mnav b{min-width:103px;font-size:12px}.mnav button{height:33px;width:31px;font-size:21px}
+ .tabs{position:fixed;top:auto;bottom:0;left:0;right:0;justify-content:stretch;gap:3px;padding:5px 7px max(7px,env(safe-area-inset-bottom));border-top:1px solid var(--line);border-bottom:0;z-index:55}.tab{min-width:0;flex:1;flex-direction:column;gap:5px;padding:7px 3px 5px;min-height:52px;font-size:11px;border-radius:9px}.tab-icon{width:18px;height:18px}
+ .app{padding:3px 13px calc(88px + env(safe-area-inset-bottom));min-height:70vh}
+ .section-head{margin:16px 0 12px;gap:7px}.section-head h2{font-size:24px}.section-head.compact{margin-top:20px}.section-head.compact h2{font-size:18px}.period-label{font-size:12px;margin-top:4px}.mini{font-size:12px;padding:8px 10px;min-height:38px}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stat{padding:12px;border-radius:13px;gap:5px}.stat span{font-size:12px}.stat b{font-size:clamp(18px,5.3vw,25px)}.stat small{font-size:11px}.s-b{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px}.s-b span{grid-row:1;grid-column:1}.s-b b{grid-row:2;grid-column:1;font-size:29px}.s-b .text-action{grid-row:1/span 2;grid-column:2;align-self:center}
+ .analytics{padding:9px 11px}.analytics-toggle{min-height:39px;gap:7px}.analytics-toggle .analytics-title{font-size:14px}.analytics-toggle #a-team{font-size:11px;line-height:1.25}.metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.metric{padding:9px}.metric span{font-size:11px}.metric b{font-size:16px}
+ .overview-pvz{grid-template-columns:1fr;gap:8px}.overview-card{padding:12px;gap:5px}.overview-card-top strong{font-size:16px}.overview-meta{font-size:12px}.overview-due b{font-size:14px}
+ .pvz-picker{gap:6px;margin-bottom:10px}.pvz-choice{min-height:40px;padding:8px 12px;font-size:13px}.help{margin-bottom:10px}.pvz-head{padding:11px;gap:7px}.pvz-head h2{font-size:17px}.pvz-total{font-size:12px}.pvz-total b{font-size:16px}.date-tools{gap:4px;padding-top:8px}.date-tools span{font-size:11px}.date-tools .mini{min-height:36px;font-size:11px;padding:6px 9px}
+ .emp{padding:10px;margin-bottom:9px}.ename{font-size:15px}.ename-wrap .av{width:30px;height:30px;font-size:14px}.item-menu summary{height:38px;width:38px}.tools{gap:5px}.sums{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:9px}.chip{padding:6px 8px;font-size:11px;flex-direction:row;align-items:baseline;justify-content:space-between;gap:4px}.chip b{font-size:12px;text-align:right}.strip{gap:5px;margin-top:7px}.cell{width:53px;flex:0 0 53px;height:65px}.cell i{font-size:10px}.cell b{font-size:17px}.cell u{font-size:10px}.cell .sub-label{font-size:7px}
+ .pay-grid,.settings-grid{grid-template-columns:1fr;gap:10px}.pay{padding:12px}.pay h3{font-size:19px}.ptotal{padding:11px}.ptotal b{font-size:22px}.prow{padding:9px 8px;gap:6px}.psub{padding:9px 8px}.prow b{font-size:12px}.prow .mini{min-height:36px;padding:6px 8px}.settings-card{padding:13px}.ov{align-items:flex-end}.modal{width:100%;padding:16px;max-height:calc(100dvh - 24px)}#toast{bottom:calc(75px + env(safe-area-inset-bottom))}
+}
+@media(max-width:380px){.app{padding-left:10px;padding-right:10px}.analytics-toggle{grid-template-columns:minmax(0,1fr) 20px}.analytics-toggle #a-team{grid-row:2;grid-column:1;text-align:left}.analytics-arrow{grid-row:1/span 2;grid-column:2}.s-b b{font-size:25px}.s-b .text-action{font-size:12px}.chip{flex-direction:column;gap:1px}.chip b{text-align:left}.pvz-head h2{max-width:100%}.pvz-tools{margin-left:0}.date-tools span{width:100%}.mnav b{min-width:90px}}
+/* Ozon-inspired palette, with semantic shift colors kept distinct. */
+:root{--bg:#10192d;--panel:#17233c;--panel2:#101c32;--ink:#f4f7ff;--mut:#aebbd7;--line:#34445f;--teal:#70c8ff;--blue:#1698ff;--pink:#ff5baf;--pink-panel:#35213e;--accent-bg:#203956;--green:#73dda5;--amber:#f6cb79;--red:#ff929d;--pen:var(--red);--yellow:#f6cb79}
+[data-theme="light"]{--bg:#f4f8ff;--panel:#fff;--panel2:#eef5ff;--ink:#142d53;--mut:#526883;--line:#dce7f5;--teal:#0062d2;--blue:#008cfa;--pink:#d90078;--pink-panel:#ffebf5;--accent-bg:#e4f2ff;--green:#187b50;--amber:#8b5a10;--red:#b12f45;--pen:var(--red);--yellow:#8b5a10}
+@media(prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f4f8ff;--panel:#fff;--panel2:#eef5ff;--ink:#142d53;--mut:#526883;--line:#dce7f5;--teal:#0062d2;--blue:#008cfa;--pink:#d90078;--pink-panel:#ffebf5;--accent-bg:#e4f2ff;--green:#187b50;--amber:#8b5a10;--red:#b12f45;--pen:var(--red);--yellow:#8b5a10}}
+.logo{background:var(--blue)}.s-b{background:var(--pink-panel);border-color:transparent}.s-b b,.s-b .text-action{color:var(--pink)}.pay.mid h3{color:var(--pink)}.pay.end h3{color:var(--teal)}.btn.primary{background:#0879eb;color:#fff}.btn.primary.pen{background:#b12f45}.btn.primary.sub{background:#e8af44;color:#1f180b}.btn.primary.paid{background:#0879eb;color:#fff}
+.tab.active{background:var(--accent-bg);color:var(--teal)}.paychip{color:var(--pink);background:var(--pink-panel);border-color:transparent}.rate-tag{color:var(--pink)}
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
@@ -363,28 +465,34 @@ html{scroll-behavior:auto;overflow-anchor:none}body{font-size:13px;background:ra
 <header class="top">
   <div class="brand">
     <div class="logo">Т</div>
-    <div><h1>ТАБЕЛЬ ПВЗ</h1><span>пункты выдачи OZON · by DKBZ</span></div>
+    <div><h1>Табель ПВЗ</h1><span>Ozon · DKBZ</span></div>
   </div>
   <div class="nav">
     <button class="cstat off" id="cstat" data-act="cloud-setup"><span class="d"></span><span id="cstat-txt">локально</span></button>
-    <div class="paychip" id="paychip"></div>
+    <button type="button" class="paychip" id="paychip" data-screen="payments" aria-label="Следующая выплата"></button>
     <div class="mnav">
-      <button data-act="prev">‹</button>
+      <button data-act="prev" aria-label="Предыдущий месяц">‹</button>
       <b id="mtitle"></b>
-      <button data-act="next">›</button>
+      <button data-act="next" aria-label="Следующий месяц">›</button>
     </div>
   </div>
 </header>
 
+<nav class="tabs" aria-label="Разделы табеля" role="tablist">
+  <button type="button" class="tab active" id="tab-overview" data-screen="overview" role="tab" aria-selected="true" aria-controls="screen-overview"><span class="tab-icon tab-overview" aria-hidden="true"></span>Обзор</button>
+  <button type="button" class="tab" id="tab-schedule" data-screen="schedule" role="tab" aria-selected="false" aria-controls="screen-schedule" tabindex="-1"><span class="tab-icon tab-schedule" aria-hidden="true"></span>График</button>
+  <button type="button" class="tab" id="tab-payments" data-screen="payments" role="tab" aria-selected="false" aria-controls="screen-payments" tabindex="-1"><span class="tab-icon tab-payments" aria-hidden="true">₽</span>Выплаты</button>
+  <button type="button" class="tab" id="tab-settings" data-screen="settings" role="tab" aria-selected="false" aria-controls="screen-settings" tabindex="-1"><span class="tab-icon tab-settings" aria-hidden="true">•••</span>Настройки</button>
+</nav>
 <main class="app">
-  <div class="section-head"><div><div class="eyebrow">Финансы и смены</div><h2>Обзор месяца</h2><div class="period-label" id="overview-period"></div></div><div class="report-tools"><button class="mini" data-act="today-month">Текущий месяц</button><button class="mini" data-act="copy-report">Копировать отчёт</button></div></div>
-  <section class="stats rv">
-    <div class="stat s-a"><span>Аванс · к выплате 16-го</span><b id="st-mid">0 ₽</b></div>
-    <div class="stat s-g"><span>Зарплата · к выплате 1-го</span><b id="st-end">0 ₽</b></div>
-    <div class="stat s-b"><span>Начислено за месяц (итог)</span><b id="st-total">0 ₽</b></div>
-  </section>
-
-  <section class="analytics" aria-label="Аналитика месяца">
+  <section class="screen" id="screen-overview" role="tabpanel" aria-labelledby="tab-overview">
+    <div class="section-head"><div><h2>Обзор месяца</h2><p class="period-label" id="overview-period"></p></div><button class="mini" data-act="today-month">Текущий месяц</button></div>
+    <div class="stats rv">
+      <div class="stat s-b"><span>Начислено за месяц</span><b id="st-total">0 ₽</b><button type="button" class="text-action" data-screen="payments">К выплатам ›</button></div>
+      <div class="stat s-a"><span>Аванс · 16-го</span><b id="st-mid">0 ₽</b><small>Осталось выплатить</small></div>
+      <div class="stat s-g"><span>Зарплата · 1-го</span><b id="st-end">0 ₽</b><small>Осталось выплатить</small></div>
+    </div>
+      <section class="analytics" aria-label="Аналитика месяца">
     <button type="button" class="analytics-top analytics-toggle" id="analytics-toggle" data-act="analytics-toggle" aria-expanded="false" aria-controls="analytics-body"><span class="analytics-title">Сводка по всем ПВЗ</span><span id="a-team"></span><svg class="analytics-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div id="analytics-body" hidden>
     <div class="metrics">
       <div class="metric"><span>Рабочие смены</span><b id="a-shifts">0</b></div>
@@ -399,39 +507,50 @@ html{scroll-behavior:auto;overflow-anchor:none}body{font-size:13px;background:ra
     <div class="progress-track" role="progressbar" aria-label="Доля оплаченных смен" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="a-progress"><i></i></div>
     <div class="progress-caption"><span id="a-progress-text">Оплачено смен: 0 из 0</span><b id="a-progress-pct">0%</b></div></div>
   </section>
-  <section class="ratebox rv">
+
+    <div class="section-head compact"><h2>Пункты выдачи</h2><button class="text-action" data-screen="schedule">Весь график ›</button></div>
+    <div id="overview-pvz" class="overview-pvz"></div>
+    <div class="section-head compact"><h2>Отчёты</h2></div>
+    <div class="action-grid"><button class="action-row" data-act="copy-report"><span><strong>Копировать отчёт</strong><small>Сводка за выбранный месяц</small></span><i aria-hidden="true">›</i></button><button class="action-row" data-act="export-csv"><span><strong>Скачать CSV</strong><small>Таблица смен для Excel</small></span><i aria-hidden="true">↓</i></button></div>
+  </section>
+  <section class="screen" id="screen-schedule" role="tabpanel" aria-labelledby="tab-schedule" hidden>
+    <div class="section-head"><div><h2>График смен</h2><p class="period-label">Выберите пункт выдачи</p></div><button class="mini accent" data-act="addpvz">＋ ПВЗ</button></div>
+    <div id="pvz-picker" class="pvz-picker" aria-label="Выбор пункта выдачи"></div>
+    <details class="help"><summary>Обозначения и управление</summary>  <div class="legend"><span><i class="lg-pos"></i>Смена</span><span><i class="lg-pen"></i>Штраф</span><span><i class="lg-sub"></i>Подмена</span><span><i class="lg-paid"></i>✓ Оплачено</span><span><i style="outline:1px solid var(--teal)"></i>Сегодня</span></div>
+  <p class="gesture-hint">Нажатие — поставить или снять смену · двойное — изменить сумму · удержание — штраф или подмена. Даты внутри ПВЗ прокручиваются вместе.</p>
+</details>
+    <section class="rv" id="pvz-list"></section>
+  </section>
+  <section class="screen" id="screen-payments" role="tabpanel" aria-labelledby="tab-payments" hidden>
+    <div class="section-head"><div><h2>Выплаты</h2><p class="period-label">Неоплаченные смены за выбранный месяц</p></div></div>
+    <div class="pay-grid" id="paygrid"></div>
+  </section>
+  <section class="screen" id="screen-settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
+    <div class="section-head"><h2>Настройки</h2></div>
+    <div class="settings-grid">
+      <section class="settings-card"><h3>Расчёты</h3>  <section class="ratebox rv">
     <div class="rate-l">
-      <span class="rate-tag">СТАВКА</span>
-      <h2>Сумма за смену</h2><div class="rate-hint">Для новых смен, без изменения старых</div>
+      
+      <h2>Ставка за смену</h2><div class="rate-hint">Для новых смен, без изменения старых</div>
     </div>
     <div class="rate-r">
-      <div class="rate-input-wrap"><input id="rate" type="text" inputmode="numeric"><span class="rate-cur">₽</span></div>
+      <div class="rate-input-wrap"><input id="rate" aria-label="Ставка за смену" type="text" inputmode="numeric"><span class="rate-cur">₽</span></div>
     </div>
   </section>
 
-  <div class="section-head"><div><div class="eyebrow">Рабочий график</div><h2>Пункты выдачи</h2></div><button class="mini" data-act="export-csv">Скачать CSV</button></div>
-  <div class="legend"><span><i class="lg-pos"></i>Смена</span><span><i class="lg-pen"></i>Штраф</span><span><i class="lg-sub"></i>Подмена</span><span><i class="lg-paid"></i>✓ Оплачено</span><span><i style="outline:1px solid var(--teal)"></i>Сегодня</span></div>
-  <p class="gesture-hint">Нажатие — поставить или снять смену · двойное — изменить сумму · удержание — штраф или подмена. Даты внутри ПВЗ прокручиваются вместе.</p>
-  <section class="rv" id="pvz-list"></section>
-  <button class="addpvz rv" data-act="addpvz">＋ добавить ПВЗ</button>
-
-  <section class="rv"><h2 class="h2">💰 Выплаты (неоплаченные)</h2><div class="pay-grid" id="paygrid"></div></section>
-
-  <footer class="foot rv">
-    <div class="theme-switch">
-      <button class="t-btn" data-act="theme" data-val="light" title="Светлая">☀️</button>
-      <button class="t-btn" data-act="theme" data-val="dark" title="Тёмная">🌙</button>
-      <button class="t-btn" data-act="theme" data-val="system" title="Как в системе">📱</button>
+</section>
+      <section class="settings-card"><h3>Оформление</h3>    <div class="theme-switch">
+      <button class="t-btn" data-act="theme" data-val="light" title="Светлая">Светлая</button>
+      <button class="t-btn" data-act="theme" data-val="dark" title="Тёмная">Тёмная</button>
+      <button class="t-btn" data-act="theme" data-val="system" title="Как в системе">Системная</button>
     </div>
-    <div class="fbtns">
-      <button class="mini" data-act="cloud-setup">⚙ Облако</button>
-      <button class="mini" id="push-open">🔔 Уведомления</button>
-      <button class="mini" data-act="export">⬇ Экспорт</button>
-      <button class="mini" data-act="importbtn">⬆ Импорт</button>
-      <button class="mini danger" data-act="reset">⟲ Сбросить всё</button>
+</section>
+      <section class="settings-card"><h3>Подключения</h3><div class="action-grid"><button class="action-row" data-act="cloud-setup"><span><strong>Облачная синхронизация</strong><small>GitHub Gist</small></span><i aria-hidden="true">›</i></button><button class="action-row" id="push-open"><span><strong>Уведомления</strong><small>Напоминания о выплатах</small></span><i aria-hidden="true">›</i></button></div></section>
+      <section class="settings-card"><h3>Резервные копии</h3><div class="action-grid"><button class="action-row" data-act="export"><span><strong>Экспорт данных</strong><small>Сохранить полный табель (JSON)</small></span><i aria-hidden="true">↓</i></button><button class="action-row" data-act="importbtn"><span><strong>Импорт данных</strong><small>Загрузить резервную копию</small></span><i aria-hidden="true">↑</i></button></div></section>
+      <details class="settings-card danger-zone"><summary>Сброс данных</summary><p>Удаляет данные всего табеля. Сначала сохраните резервную копию.</p><button class="btn danger" data-act="reset">Сбросить весь табель</button></details>
     </div>
-    <p>Автор: <b>DKBZ</b> · облако = GitHub Gist (работает в РФ)</p>
-  </footer>
+    <footer class="foot">Табель ПВЗ · <b>DKBZ</b></footer>
+  </section>
 </main>
 
 <div id="overlay" class="ov">
@@ -760,12 +879,12 @@ function setStripLeft(strip,left){
 }
 function saveAllStripScrolls(){
   if(!renderedMonth)return;
-  const positions=new Map();document.querySelectorAll('.pvz-block').forEach(block=>{const strip=block.querySelector('.strip');if(strip)positions.set(block.dataset.pvz,strip.scrollLeft);});
+  const positions=new Map(scrollByMonth.get(renderedMonth)||[]);document.querySelectorAll('.pvz-block').forEach(block=>{const strip=block.querySelector('.strip');if(strip&&strip.getClientRects().length)positions.set(block.dataset.pvz,strip.scrollLeft);});
   scrollByMonth.set(renderedMonth,positions);
 }
 function restoreAllStripScrollsSync(){
   const positions=scrollByMonth.get(monthKey());if(!positions)return;
-  document.querySelectorAll('.pvz-block').forEach(block=>{const left=positions.get(block.dataset.pvz);if(left!==undefined)block.querySelectorAll('.strip').forEach(strip=>setStripLeft(strip,left));});
+  document.querySelectorAll('.pvz-block').forEach(block=>{const left=positions.get(block.dataset.pvz);if(left!==undefined&&block.getClientRects().length)block.querySelectorAll('.strip').forEach(strip=>setStripLeft(strip,left));});
 }
 function setupSyncScroll(){
   document.querySelectorAll('.strip').forEach(strip=>{
@@ -773,7 +892,7 @@ function setupSyncScroll(){
     strip.addEventListener('pointerdown',()=>scrollTargets.delete(strip),{passive:true});
     strip.addEventListener('wheel',()=>scrollTargets.delete(strip),{passive:true});
     strip.addEventListener('scroll',()=>{
-      if(!strip.isConnected)return;
+      if(!strip.isConnected||!strip.getClientRects().length)return;
       const expected=scrollTargets.get(strip);
       if(expected!==undefined){scrollTargets.delete(strip);if(Math.abs(strip.scrollLeft-expected)<2)return;}
       lastScrollAt=Date.now();const block=strip.closest('.pvz-block');if(!block)return;
@@ -823,9 +942,9 @@ function updateEmpChips(empId){
   const end=sumUnpaidRange(empId,16,dm);
   const chips=empEl.querySelectorAll('.chip b');
   if(chips[0]) chips[0].textContent=cnt;
-  if(chips[1]) chips[1].textContent=fmt(tot);
-  if(chips[2]) chips[2].textContent=fmt(mid);
-  if(chips[3]) chips[3].textContent=fmt(end);
+  if(chips[1]) chips[1].textContent=fmt(tot)+" ₽";
+  if(chips[2]) chips[2].textContent=fmt(mid)+" ₽";
+  if(chips[3]) chips[3].textContent=fmt(end)+" ₽";
   const detail=empEl.querySelector('.emp-detail');if(detail)detail.textContent=employeeDetail(empId);
 }
 
@@ -859,6 +978,7 @@ function updateHeaderStats(){
   $('#st-end').textContent=fmt(E)+' ₽';
   $('#st-total').textContent=fmt(T)+' ₽';
   updateAnalytics();
+  updateOverviewCards();
 }
 
 function monthMetrics(emps){
@@ -913,16 +1033,18 @@ function empHTML(e,dm){
   const cnt=cntRange(e.id,1,dm),tot=sumRange(e.id,1,dm),mid=sumUnpaidRange(e.id,1,15),end=sumUnpaidRange(e.id,16,dm);
   return '<div class="emp">'
    +'<div class="emp-top"><div class="ename-wrap">'
-   +'<span class="av" aria-hidden="true">'+esc(initial(e.name))+'</span><button class="ename" data-emp="'+e.id+'">'+esc(e.name)+'</button>'
-   +'<button class="del-emp" data-act="del-emp" data-emp="'+e.id+'" title="удалить">✕</button></div>'
-   +'<div class="tools"><button class="mini" data-act="fill" data-emp="'+e.id+'">график</button>'
-   +'<button class="mini paid" data-act="pay-emp" data-emp="'+e.id+'">✓ оплатить</button>'
-   +'<button class="mini danger" data-act="clearemp" data-emp="'+e.id+'">✕ месяц</button></div></div>'
-   +'<div class="sums"><span class="chip">смен: <b>'+cnt+'</b></span>'
-   +'<span class="chip">итого: <b class="c-b">'+fmt(tot)+'</b></span>'
-   +'<span class="chip">16-го: <b class="c-a">'+fmt(mid)+'</b></span>'
-   +'<span class="chip">1-го: <b class="c-g">'+fmt(end)+'</b></span></div>'
-   +'<div class="emp-detail">'+esc(employeeDetail(e.id))+'</div><div class="strip">'+daysHTML(e,dm)+'</div></div>';
+   +'<span class="av" aria-hidden="true">'+esc(initial(e.name))+'</span><button class="ename" data-emp="'+e.id+'" title="Контакты сотрудника">'+esc(e.name)+'</button></div>'
+   +'<div class="tools"><button class="mini paid" data-act="pay-emp" data-emp="'+e.id+'">Оплата</button>'
+   +'<details class="item-menu"><summary aria-label="Действия сотрудника">•••</summary><div class="menu-body">'
+   +'<button class="menu-action" data-ui="emp-edit" data-emp="'+e.id+'">Изменить контакты</button>'
+   +'<button class="menu-action" data-act="fill" data-emp="'+e.id+'">Заполнить график 2/2 или 3/3</button>'
+   +'<button class="menu-action danger" data-act="clearemp" data-emp="'+e.id+'">Очистить месяц</button>'
+   +'<button class="menu-action danger" data-act="del-emp" data-emp="'+e.id+'">Удалить сотрудника</button></div></details></div></div>'
+   +'<div class="sums"><span class="chip"><span>Смен</span><b>'+cnt+'</b></span>'
+   +'<span class="chip"><span>Начислено</span><b class="c-b">'+fmt(tot)+' ₽</b></span>'
+   +'<span class="chip"><span>Аванс</span><b class="c-a">'+fmt(mid)+' ₽</b></span>'
+   +'<span class="chip"><span>Зарплата</span><b class="c-g">'+fmt(end)+' ₽</b></span></div>'
+   +'<div class="strip">'+daysHTML(e,dm)+'</div><details class="employee-stats"><summary>Подробнее о сменах</summary><div class="emp-detail">'+esc(employeeDetail(e.id))+'</div></details></div>';
 }
 function pvzHTML(n,dm){
   const emps=state.emp.filter(e=>e.pvz===n);
@@ -930,10 +1052,11 @@ function pvzHTML(n,dm){
   emps.forEach(e=>{tot+=sumRange(e.id,1,dm);rows+=empHTML(e,dm);});
   return '<div class="pvz-block" data-pvz="'+n+'">'
    +'<div class="pvz-head"><h2>'+esc(state.pvz[n])+'</h2>'
-   +'<div class="pvz-tools"><button class="mini" data-act="ren-pvz" data-pvz="'+n+'">✎ имя</button>'
-   +'<button class="mini" data-act="add-emp" data-pvz="'+n+'">＋ сотрудник</button>'
-   +'<button class="mini danger" data-act="del-pvz" data-pvz="'+n+'">🗑 ПВЗ</button></div>'
-   +'<div class="pvz-total">Итого за месяц: <b>'+fmt(tot)+'</b> ₽</div><div class="pvz-detail">'+esc(pvzDetail(n))+'</div>'
+   +'<div class="pvz-tools"><button class="mini accent" data-act="add-emp" data-pvz="'+n+'">＋ Сотрудник</button>'
+   +'<details class="item-menu"><summary aria-label="Действия ПВЗ">•••</summary><div class="menu-body"><button class="menu-action" data-act="ren-pvz" data-pvz="'+n+'">Переименовать ПВЗ</button>'
+   +'<button class="menu-action danger" data-act="del-pvz" data-pvz="'+n+'">Удалить ПВЗ</button></div></details></div>'
+   +'<div class="pvz-total">Начислено за месяц <b>'+fmt(tot)+'</b> ₽</div>'
+   +'<details class="pvz-stats"><summary>Статистика ПВЗ</summary><div class="pvz-detail">'+esc(pvzDetail(n))+'</div></details>'
    +'<div class="date-tools"><span>К дате:</span><button class="mini" data-act="jump-date" data-day="1">1-е</button><button class="mini" data-act="jump-date" data-day="16">16-е</button>'
    +(view.y===new Date().getFullYear()&&view.m===new Date().getMonth()?'<button class="mini" data-act="jump-date" data-day="'+new Date().getDate()+'">Сегодня</button>':'')
    +'<button class="mini" data-act="jump-date" data-day="'+dm+'">Конец месяца</button></div></div>'
@@ -942,16 +1065,16 @@ function pvzHTML(n,dm){
 function panel(title,dateLbl,sub,d1,d2,cls){
   let rows='',grand=0;
   pvzKeys().forEach(n=>{
-    let st=0;
+    let st=0,people='';
     state.emp.filter(e=>e.pvz===n).forEach(e=>{
       const s=sumUnpaidRange(e.id,d1,d2);st+=s;
-      rows+='<div class="prow"><span>'+esc(e.name)+'</span><b>'+fmt(s)+'</b></div>';
+      people+='<div class="prow"><span>'+esc(e.name)+'</span><b>'+fmt(s)+' ₽</b><button type="button" class="mini paid" data-act="pay-emp" data-emp="'+e.id+'" aria-label="Отметить оплату: '+esc(e.name)+'">Оплата</button></div>';
     });
     grand+=st;
-    rows+='<div class="psub"><span>'+esc(state.pvz[n])+'</span><b>'+fmt(st)+'</b></div>';
+    rows+='<section class="pay-group"><div class="psub"><span>'+esc(state.pvz[n])+'</span><b>'+fmt(st)+' ₽</b></div>'+(people||'<div class="empty-state">Нет сотрудников</div>')+'</section>';
   });
   return '<div class="pay '+cls+'"><small>'+dateLbl+'</small><h3>'+title+'</h3><span>'+sub+'</span>'
-   +rows+'<div class="ptotal"><span>Всего к выплате:</span><b>'+fmt(grand)+'</b></div></div>';
+   +'<div class="ptotal"><span>Всего к выплате</span><b>'+fmt(grand)+' ₽</b></div>'+rows+'</div>';
 }
 function renderAll(){
   saveAllStripScrolls();
@@ -960,6 +1083,7 @@ function renderAll(){
   updateHeaderStats();
   $('#rate').value=state.rate;
   $('#pvz-list').innerHTML=pvzKeys().map(n=>pvzHTML(n,dm)).join('');
+  refreshPvzPicker();
   updatePayments();
   updatePayChip();
   setupSyncScroll();
@@ -1437,6 +1561,56 @@ function initTheme(){
   applyTheme(saved);
 }
 
+// Navigation is presentation-only; never stored in the shared tabular data.
+let activeScreen='overview', selectedPvz=null;
+function updateOverviewCards(){
+  $('#overview-pvz').innerHTML=pvzKeys().map(id=>{
+    const emps=state.emp.filter(e=>e.pvz===id),a=monthMetrics(emps);
+    return '<button class="overview-card" data-open-pvz="'+esc(id)+'"><span class="overview-card-top"><strong>'+esc(state.pvz[id])+'</strong><span aria-hidden="true">›</span></span><span class="overview-meta">Сотрудников: '+emps.length+' · смен: '+a.count+'</span><span class="overview-due"><span>Начислено</span><b>'+rub(a.net)+'</b></span><span class="overview-due"><span>К выплате</span><b>'+rub(a.due)+'</b></span></button>';
+  }).join('');
+}
+function refreshPvzPicker(){
+  const ids=pvzKeys();
+  if(selectedPvz!==''&&!ids.includes(selectedPvz))selectedPvz=ids[0]||'';
+  const options=ids.map(id=>'<button class="pvz-choice" data-pick-pvz="'+esc(id)+'" aria-pressed="'+(selectedPvz===id)+'">'+esc(state.pvz[id])+'</button>');
+  if(ids.length>1)options.push('<button class="pvz-choice" data-pick-pvz="" aria-pressed="'+(selectedPvz==='')+'">Все ПВЗ</button>');
+  $('#pvz-picker').innerHTML=options.join('');
+  document.querySelectorAll('.pvz-block').forEach(block=>block.hidden=selectedPvz!==''&&selectedPvz!==block.dataset.pvz);
+}
+function pickPvz(id){
+  firePending();saveAllStripScrolls();selectedPvz=id;refreshPvzPicker();restoreAllStripScrollsSync();
+}
+function showScreen(name){
+  if(!['overview','schedule','payments','settings'].includes(name))return;
+  firePending();
+  if(activeScreen==='schedule')saveAllStripScrolls();
+  activeScreen=name;
+  document.querySelectorAll('.screen').forEach(el=>el.hidden=el.id!=='screen-'+name);
+  document.querySelectorAll('.tab').forEach(el=>{
+    const selected=el.dataset.screen===name;
+    el.classList.toggle('active',selected);el.setAttribute('aria-selected',String(selected));el.tabIndex=selected?0:-1;
+  });
+  if(name==='schedule')restoreAllStripScrollsSync();
+  window.scrollTo(0,0);
+}
+document.addEventListener('click',e=>{
+  const go=e.target.closest('[data-screen]'), pick=e.target.closest('[data-pick-pvz]'), open=e.target.closest('[data-open-pvz]');
+  if(open){pickPvz(open.dataset.openPvz);showScreen('schedule');}
+  else if(pick)pickPvz(pick.dataset.pickPvz);
+  else if(go)showScreen(go.dataset.screen);
+  const edit=e.target.closest('[data-ui="emp-edit"]');
+  if(edit)openEmpEdit(edit.dataset.emp);
+  document.querySelectorAll('.item-menu[open]').forEach(menu=>{
+    if(!menu.contains(e.target)||e.target.closest('.menu-action'))menu.open=false;
+  });
+});
+document.querySelector('.tabs').addEventListener('keydown',e=>{
+  const tabs=Array.from(document.querySelectorAll('.tab')),i=tabs.indexOf(document.activeElement);
+  if(i<0||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+  e.preventDefault();const n=e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;
+  showScreen(tabs[n].dataset.screen);tabs[n].focus();
+});
+
 initTheme();
 
 renderAll();
@@ -1469,3 +1643,4 @@ by('push-off').onclick=()=>run(async()=>{if(saved.active)await api(saved,'/remov
 </script>
 </body>
 </html>
+
