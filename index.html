@@ -657,6 +657,173 @@ body{background:var(--page-glow),var(--bg);background-attachment:fixed}
 .legend .lg-pen{background:var(--shift-pen);border-color:var(--shift-pen-edge)}
 .legend .lg-sub{background:var(--shift-sub);border-color:var(--shift-sub-edge)}
 .legend .lg-paid{background:var(--shift-paid);border-color:var(--shift-paid-edge)}
+/* Translucent, rounded glass finish. No changes to layout, hit areas or handlers. */
+:root{
+  --glass-card:linear-gradient(150deg,#263955b8 0%,#1b2b47c9 46%,#16233bed 100%);
+  --glass-neutral:linear-gradient(158deg,#b2d8ff29 0%,#7ba1d916 47%,#223b5c82 100%);
+  --glass-cell:linear-gradient(158deg,#b2d8ff20,#7298cd0e 45%,#152640a8);
+  --glass-blue:linear-gradient(155deg,#6ac9ff75 0%,#147ef5e8 26%,#0052c9ed 75%,#0061dbcc 100%);
+  --glass-pink:linear-gradient(155deg,#ffb9dd70 0%,#e82d91e8 27%,#a90065ed 78%,#c2077ce0 100%);
+  --glass-blue-soft:linear-gradient(150deg,#76b9ff36,#2160a63b 62%,#122b4da8);
+  --glass-pink-soft:linear-gradient(150deg,#ff9fcc35,#a1378240 62%,#39203ba8);
+  --glass-mixed:linear-gradient(125deg,#2c56938c 0%,#3444779e 48%,#8c336b55 100%);
+  --glass-border:#b3d4ff33;--glass-blue-border:#70b9ff74;--glass-pink-border:#ff95c86b;
+  --glass-highlight:#ffffff30;--glass-bottom:#030a2359;
+  --glass-control-shadow:0 3px 7px #02091b5c,0 1px 2px #02091b4d;
+  --glass-cell-shadow:0 2px 3px #0209184d;
+  --glass-card-shadow:0 8px 20px #0208184d,0 2px 6px #02081833;
+  --glass-floating-shadow:0 14px 36px #02081780,0 4px 10px #02081759;
+  --glass-tab-bg:linear-gradient(165deg,#1d2b46ec,#14213ae0);
+  --glass-menu-bg:linear-gradient(150deg,#253955f2,#14223cf5);
+  --glass-disabled:#17243f75;
+  --shift-work:linear-gradient(165deg,#356447c7,#1d3b33c7);
+  --shift-pen:linear-gradient(165deg,#71354fc9,#402638d9);
+  --shift-sub:linear-gradient(165deg,#6c582fc9,#3e3426d9);
+  --shift-paid:linear-gradient(165deg,#3163a3c9,#203653d9);
+}
+[data-theme="light"]{
+  --glass-card:linear-gradient(150deg,#fffffff0 0%,#ffffffe6 52%,#f0f7ffda 100%);
+  --glass-neutral:linear-gradient(158deg,#ffffffed 0%,#f6fbffbc 42%,#c5ddf6a6 100%);
+  --glass-cell:linear-gradient(158deg,#ffffffed,#edf6ffc7 42%,#d1e4f9a8);
+  --glass-blue:linear-gradient(155deg,#62b8ffbd 0%,#0876f5ee 24%,#0053cfed 72%,#0669e7e0 100%);
+  --glass-pink:linear-gradient(155deg,#ffb2d1bd 0%,#e32c85ef 27%,#b3005ce8 76%,#c7007ce9 100%);
+  --glass-blue-soft:linear-gradient(150deg,#ffffffd9,#d4eaffb5 58%,#b8d8faa8);
+  --glass-pink-soft:linear-gradient(150deg,#ffffffd9,#ffe0edb8 58%,#fac5e0a8);
+  --glass-mixed:linear-gradient(125deg,#e1f1ffdb,#f7f2ffdc 54%,#ffe4f2c9);
+  --glass-border:#a5bdd683;--glass-blue-border:#82b5e8a9;--glass-pink-border:#e99bbfb5;
+  --glass-highlight:#ffffffed;--glass-bottom:#8cadce2e;
+  --glass-control-shadow:0 3px 7px #234f872e,0 1px 2px #14417824;
+  --glass-cell-shadow:0 2px 3px #204a7b27;
+  --glass-card-shadow:0 8px 20px #234f871d,0 2px 6px #234f8714;
+  --glass-floating-shadow:0 14px 36px #234f8747,0 4px 10px #234f872b;
+  --glass-tab-bg:linear-gradient(165deg,#ffffffed,#f2f7ffde);
+  --glass-menu-bg:linear-gradient(150deg,#fffffffa,#f0f7fff5);
+  --glass-disabled:#e4edf780;
+  --shift-work:linear-gradient(165deg,#c8f1d8d9,#edf9f1ea);
+  --shift-pen:linear-gradient(165deg,#ffd6e5d9,#fff0f5ea);
+  --shift-sub:linear-gradient(165deg,#ffe8acd9,#fff8e6ea);
+  --shift-paid:linear-gradient(165deg,#c2dfffd9,#eaf5ffea);
+}
+@media(prefers-color-scheme:light){
+  :root:not([data-theme="dark"]){
+    --glass-card:linear-gradient(150deg,#fffffff0 0%,#ffffffe6 52%,#f0f7ffda 100%);
+    --glass-neutral:linear-gradient(158deg,#ffffffed 0%,#f6fbffbc 42%,#c5ddf6a6 100%);
+    --glass-cell:linear-gradient(158deg,#ffffffed,#edf6ffc7 42%,#d1e4f9a8);
+    --glass-blue:linear-gradient(155deg,#62b8ffbd 0%,#0876f5ee 24%,#0053cfed 72%,#0669e7e0 100%);
+    --glass-pink:linear-gradient(155deg,#ffb2d1bd 0%,#e32c85ef 27%,#b3005ce8 76%,#c7007ce9 100%);
+    --glass-blue-soft:linear-gradient(150deg,#ffffffd9,#d4eaffb5 58%,#b8d8faa8);
+    --glass-pink-soft:linear-gradient(150deg,#ffffffd9,#ffe0edb8 58%,#fac5e0a8);
+    --glass-mixed:linear-gradient(125deg,#e1f1ffdb,#f7f2ffdc 54%,#ffe4f2c9);
+    --glass-border:#a5bdd683;--glass-blue-border:#82b5e8a9;--glass-pink-border:#e99bbfb5;
+    --glass-highlight:#ffffffed;--glass-bottom:#8cadce2e;
+    --glass-control-shadow:0 3px 7px #234f872e,0 1px 2px #14417824;
+    --glass-cell-shadow:0 2px 3px #204a7b27;
+    --glass-card-shadow:0 8px 20px #234f871d,0 2px 6px #234f8714;
+    --glass-floating-shadow:0 14px 36px #234f8747,0 4px 10px #234f872b;
+    --glass-tab-bg:linear-gradient(165deg,#ffffffed,#f2f7ffde);
+    --glass-menu-bg:linear-gradient(150deg,#fffffffa,#f0f7fff5);
+    --glass-disabled:#e4edf780;
+    --shift-work:linear-gradient(165deg,#c8f1d8d9,#edf9f1ea);
+    --shift-pen:linear-gradient(165deg,#ffd6e5d9,#fff0f5ea);
+    --shift-sub:linear-gradient(165deg,#ffe8acd9,#fff8e6ea);
+    --shift-paid:linear-gradient(165deg,#c2dfffd9,#eaf5ffea);
+  }
+}
+:root{
+  --glass-rim:inset 0 1px 0 var(--glass-highlight),inset 0 -1px 0 var(--glass-bottom),inset 0 0 0 1px #ffffff12;
+  --glass-button-depth:var(--glass-rim),var(--glass-control-shadow);
+  --glass-panel-depth:var(--glass-rim),var(--glass-card-shadow);
+}
+/* Floating navigation and coloured header controls. */
+.top{box-shadow:0 5px 16px #0a26664d,inset 0 1px 0 #ffffff32}
+.top .logo{border-radius:15px;background:linear-gradient(150deg,#fffffffa,#dceeffd4);box-shadow:inset 0 1px 0 #fff,0 4px 12px #0a26664d}
+.top .mnav,.top .cstat,.top .paychip{
+  border-radius:999px;background:linear-gradient(155deg,#ffffff35,#0f24574d 66%,#03133e59);
+  border-color:#ffffff65;
+  box-shadow:inset 0 1px 0 #ffffff60,inset 0 -1px 0 #04133c33,0 4px 9px #0b15414d;
+  -webkit-backdrop-filter:blur(10px) saturate(140%);backdrop-filter:blur(10px) saturate(140%);
+}
+.top .paychip{background:linear-gradient(155deg,#ff90be64,#d32380d9 42%,#a30063d9);color:#fff;border-color:#ffc2dd75}
+.top .mnav button{border-radius:50%;background:#ffffff16;box-shadow:inset 0 1px 0 #ffffff30,0 1px 3px #0b154133}
+.top .mnav button:hover,.top .cstat:hover{background:#ffffff26;box-shadow:inset 0 1px 0 #ffffff60,0 4px 9px #0b15414d}
+.tabs{
+  background:var(--glass-tab-bg);box-shadow:0 4px 15px #153d7626;
+  -webkit-backdrop-filter:blur(16px) saturate(145%);backdrop-filter:blur(16px) saturate(145%);
+}
+.tab{border-radius:999px;background:var(--glass-neutral);box-shadow:var(--glass-button-depth),inset 0 0 0 1px var(--glass-border)}
+.tab.active{background:var(--glass-blue);color:#fff;box-shadow:inset 0 1px 1px #ffffffa6,inset 0 -1px 1px #003d9d59,0 4px 10px #005bff42}
+.tab:not(.active):hover{background:var(--glass-blue-soft)}
+/* Cards: a translucent finish without backdrop filters on each employee row.
+   Keeping ancestor cards out of new stacking contexts preserves dropdown menus. */
+.emp,.overview-card,.settings-card,.analytics,.help{background:var(--glass-card);box-shadow:var(--glass-panel-depth);border-color:var(--glass-border)}
+.pvz-head{background:var(--glass-mixed);box-shadow:var(--glass-panel-depth);border-color:var(--glass-blue-border)}
+.emp:hover{border-color:var(--glass-blue-border)}
+.ename-wrap .av,.av,#screen-schedule .ename-wrap .av{border-radius:12px;background:var(--glass-blue);box-shadow:var(--glass-button-depth)}
+.stat{background:var(--glass-card);box-shadow:var(--glass-panel-depth);border-color:var(--glass-border)}
+.s-b{background:var(--glass-blue);box-shadow:var(--glass-panel-depth);border-color:var(--glass-blue-border)}
+.s-a{background:var(--glass-pink-soft);border-color:var(--glass-pink-border)}
+.s-g{background:var(--glass-blue-soft);border-color:var(--glass-blue-border)}
+.metric,.info-row,.rate-input-wrap,.pen-base,.pen-prev,.cs-status{background:var(--glass-neutral);box-shadow:var(--glass-button-depth);border-color:var(--glass-border)}
+/* All frequently used buttons receive rounded edges, highlights and depth.
+   Background alpha (not element opacity) keeps all labels readable. */
+.mini,#screen-schedule .mini,.pvz-choice,#screen-schedule .pvz-choice,.t-btn,.item-menu summary,#screen-schedule .item-menu summary,.btn,.pen-type-btn,.menu-action,.addpvz,.del-emp{
+  border-radius:999px;
+}
+.mini,.pvz-choice,.t-btn,.item-menu summary,.btn.ghost,.pen-type-btn,.del-emp,.addpvz{
+  background:var(--glass-neutral);border-color:var(--glass-border);box-shadow:var(--glass-button-depth);
+}
+.mini.accent,.pvz-choice[aria-pressed="true"],.t-btn.active,.btn.primary,.btn.primary.paid{
+  background:var(--glass-blue);color:#fff;border-color:var(--glass-blue-border);
+  box-shadow:inset 0 1px 1px #ffffff8c,inset 0 -1px 1px #003b9a59,var(--glass-control-shadow);
+}
+.mini.paid,.item-menu[open] summary{background:var(--glass-blue-soft);border-color:var(--glass-blue-border);color:var(--teal);box-shadow:var(--glass-button-depth)}
+.btn.primary.pen{background:var(--glass-pink);color:#fff;box-shadow:var(--glass-button-depth)}
+.btn.primary.sub{background:linear-gradient(155deg,#fff1bbdd,#edbd4de8);color:#332305;box-shadow:var(--glass-button-depth)}
+.btn.danger,.pen-type-btn.active.pen{background:var(--glass-pink-soft);border-color:var(--glass-pink-border);color:var(--red);box-shadow:var(--glass-button-depth)}
+.pen-type-btn.active.sub{background:var(--shift-sub);border-color:var(--shift-sub-edge);color:var(--yellow);box-shadow:var(--glass-button-depth)}
+.mini.accent:hover{background:var(--glass-blue);color:white;border-color:var(--glass-blue-border)}
+.mini.paid:hover,.pvz-choice:not([aria-pressed="true"]):hover,.btn.ghost:hover{background:var(--glass-blue-soft);border-color:var(--teal)}
+.mini:disabled,.btn:disabled{background:var(--glass-disabled);box-shadow:none}
+.menu-body{background:var(--glass-menu-bg);box-shadow:var(--glass-floating-shadow);border-color:var(--glass-border);border-radius:18px;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.menu-action:hover,.action-row:hover{background:var(--glass-blue-soft)}
+.action-grid{border-radius:17px;border-color:var(--glass-border);box-shadow:var(--glass-card-shadow)}
+.action-row{background:var(--glass-card);box-shadow:inset 0 1px 0 var(--glass-highlight),inset 0 -1px 0 var(--glass-bottom)}
+.settings-card .action-grid{box-shadow:none}
+.text-action{border-radius:999px}
+.split-sums .chip,#screen-schedule .split-sums .chip{border-radius:12px;background:var(--glass-neutral);box-shadow:var(--glass-button-depth)}
+.split-sums .shift-count,#screen-schedule .split-sums .shift-count{background:var(--glass-blue-soft)}
+.split-sums .sbp-trigger[data-period="mid"],#screen-schedule .split-sums .sbp-trigger[data-period="mid"]{background:var(--glass-pink-soft);border-color:var(--glass-pink-border)!important}
+.split-sums .sbp-trigger[data-period="end"],#screen-schedule .split-sums .sbp-trigger[data-period="end"]{background:var(--glass-blue-soft);border-color:var(--glass-blue-border)!important}
+.split-sums .sbp-trigger:hover{box-shadow:var(--glass-button-depth),0 0 0 1px var(--teal)}
+/* Calendar: only a light rim and a small shadow per cell for smooth scrolling.
+   Status fill/marker and amounts are unchanged. */
+:root #screen-schedule .cell{background:var(--glass-cell);border-radius:12px;border-color:var(--glass-border);box-shadow:var(--glass-rim),var(--glass-cell-shadow)}
+:root #screen-schedule .cell.has-pos{background:var(--shift-work);border-color:var(--shift-work-edge);box-shadow:var(--glass-rim),var(--glass-cell-shadow)}
+:root #screen-schedule .cell.has-pen{background:var(--shift-pen);border-color:var(--shift-pen-edge);box-shadow:var(--glass-rim),var(--glass-cell-shadow)}
+:root #screen-schedule .cell.has-sub{background:var(--shift-sub);border-color:var(--shift-sub-edge);box-shadow:var(--glass-rim),var(--glass-cell-shadow)}
+:root #screen-schedule .cell.has-paid{background:var(--shift-paid);border-color:var(--shift-paid-edge);box-shadow:var(--glass-rim),var(--glass-cell-shadow)}
+:root #screen-schedule .cell.has-paid.has-pen{border-color:var(--shift-pen-edge)}
+:root #screen-schedule .cell.has-paid.has-sub{border-color:var(--shift-sub-edge)}
+:root #screen-schedule .cell.today{outline-color:var(--pink)}
+.pay.mid,.pay.end{background:var(--glass-card)!important;box-shadow:var(--glass-panel-depth)}
+.pay.mid .ptotal{background:var(--glass-pink);box-shadow:var(--glass-button-depth);border-radius:18px}
+.pay.end .ptotal{background:var(--glass-blue);box-shadow:var(--glass-button-depth);border-radius:18px}
+.pay-group{border-radius:16px;box-shadow:var(--glass-panel-depth);border-color:var(--glass-border)}
+.pay.mid .psub{background:var(--glass-pink-soft)}
+.pay.end .psub{background:var(--glass-blue-soft)}
+.sbp-amount{border-radius:999px;background:var(--glass-neutral);box-shadow:var(--glass-button-depth)}
+.pay.mid .sbp-amount{background:var(--glass-pink-soft)}
+.pay.end .sbp-amount{background:var(--glass-blue-soft)}
+.sbp-modal .sbp-total{background:var(--glass-mixed);box-shadow:var(--glass-panel-depth);border-radius:16px}
+:root .modal{background:var(--glass-menu-bg)!important;border-radius:26px;box-shadow:var(--glass-floating-shadow),var(--glass-rim);-webkit-backdrop-filter:blur(18px) saturate(145%);backdrop-filter:blur(18px) saturate(145%)}
+.pay-shift-item{background:var(--glass-neutral);border-color:var(--glass-border);box-shadow:var(--glass-button-depth);border-radius:15px}
+.pay-shift-item.checked{background:var(--glass-blue-soft);border-color:var(--glass-blue-border)}
+.fld,#m-amount,#p-amount,#p-sub-amount,#p-sub-note,.ta{background:var(--glass-neutral);border-radius:15px;box-shadow:inset 0 1px 4px #0f31611a}
+#toast{border-radius:999px;box-shadow:var(--glass-floating-shadow)}
+@media(max-width:740px){
+  .tab{border-radius:19px}
+  :root .modal{border-radius:24px}
+}
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
