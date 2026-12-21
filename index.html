@@ -860,6 +860,9 @@ body{background:var(--page-glow),var(--bg);background-attachment:fixed}
 .pvz-calendar::-webkit-scrollbar{height:4px}
 .pvz-calendar::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px}
 .pvz-calendar-track{width:max-content;min-width:100%}
+/* Paint each card on its own actual box. A fullscreen sticky pseudo-element
+   layered over a momentum scroller can be mis-composited above the date row
+   on some iOS/WebKit releases. No overlapping decorative layer. */
 #screen-schedule .pvz-calendar .emp{
   display:grid;
   grid-template-columns:1fr;
@@ -868,31 +871,13 @@ body{background:var(--page-glow),var(--bg);background-attachment:fixed}
   min-width:0;
   padding:0;
   border:0;
-  background:none;
-  box-shadow:none;
+  border-radius:10px;
+  background:var(--glass-card),var(--panel);
+  box-shadow:inset 0 0 0 1px var(--glass-border),var(--glass-panel-depth);
   contain:none;
   overflow:visible;
 }
-#screen-schedule .pvz-calendar .emp::before{
-  content:'';
-  box-sizing:border-box;
-  grid-column:1;
-  grid-row:1/5;
-  position:sticky;
-  left:0;
-  justify-self:start;
-  align-self:stretch;
-  width:var(--calendar-width);
-  max-width:100%;
-  min-width:0;
-  border-radius:10px;
-  border:1px solid var(--glass-border);
-  background:var(--glass-card);
-  box-shadow:var(--glass-panel-depth);
-  pointer-events:none;
-  z-index:0;
-}
-#screen-schedule .pvz-calendar .emp:hover::before{border-color:var(--glass-blue-border)}
+#screen-schedule .pvz-calendar .emp::before{content:none;display:none}
 #screen-schedule .pvz-calendar .emp-top,
 #screen-schedule .pvz-calendar .sums,
 #screen-schedule .pvz-calendar .employee-stats{
@@ -968,6 +953,42 @@ body{background:var(--page-glow),var(--bg);background-attachment:fixed}
   .top #cstat{top:max(9px,env(safe-area-inset-top));right:12px}
 }
 @media(prefers-reduced-motion:reduce){.top #cstat.boot .d{animation:none}}
+
+/* Stable iPhone calendar: no opacity, filters or animations on date tiles.
+   Use an opaque base below the existing Ozon gradients and state colors. */
+#screen-schedule .pvz-calendar{
+  -webkit-text-size-adjust:100%;
+  text-size-adjust:100%;
+}
+#screen-schedule .pvz-calendar .strip{
+  z-index:auto;
+  opacity:1;
+  filter:none;
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+}
+:root #screen-schedule .pvz-calendar .cell{
+  opacity:1;
+  color:var(--ink);
+  background:var(--glass-cell),var(--panel2);
+  -webkit-appearance:none;
+  appearance:none;
+  filter:none;
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+}
+:root #screen-schedule .pvz-calendar .cell.has-pos{background:var(--shift-work),var(--panel);color:var(--shift-work-ink)}
+:root #screen-schedule .pvz-calendar .cell.has-pen{background:var(--shift-pen),var(--panel);color:var(--shift-pen-ink)}
+:root #screen-schedule .pvz-calendar .cell.has-sub{background:var(--shift-sub),var(--panel);color:var(--shift-sub-ink)}
+:root #screen-schedule .pvz-calendar .cell.has-paid{background:var(--shift-paid),var(--panel);color:var(--shift-paid-ink)}
+:root #screen-schedule .pvz-calendar .cell.today{
+  animation:none;
+  outline:2px solid var(--pink);
+  outline-offset:1px;
+}
+@media (hover:none),(pointer:coarse){
+  :root #screen-schedule .pvz-calendar .cell{transform:none;transition:none;animation:none}
+}
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
