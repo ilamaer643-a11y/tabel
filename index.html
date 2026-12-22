@@ -1025,6 +1025,60 @@ body{background:var(--page-glow),var(--bg);background-attachment:fixed}
 @media(max-width:350px){
   #screen-schedule .pvz-head > h2{font-size:clamp(13px,4.4vw,16px)}
 }
+
+/* Calm, non-animated duty indicator. Keep the existing blue avatar. */
+#screen-schedule .ename-wrap .av.on-duty{
+  box-shadow:0 0 0 2px #40dc8a,0 0 10px 2px #35df8888,var(--glass-button-depth);
+}
+#screen-schedule .split-sums .sbp-trigger.period-paid[data-period]{
+  background:var(--shift-work),var(--panel);
+  border-color:var(--shift-work-edge)!important;
+}
+#screen-schedule .split-sums .sbp-trigger.period-paid[data-period] b{
+  color:var(--shift-work-ink)!important;
+  font-size:clamp(10px,2.9vw,12px);letter-spacing:-.025em;white-space:nowrap;
+}
+#screen-payments .sbp-trigger.period-paid b{color:var(--green)!important}
+
+/* Rounded visible card edges, even when the shared calendar is scrolled.
+   Paint only the actual non-overlapping rows; no sticky decorative overlay,
+   backdrop filters, clipping or per-frame JS on the calendar. */
+#screen-schedule .pvz-calendar .emp{
+  background:none;box-shadow:none;border:0;border-radius:0;row-gap:0;
+  margin-bottom:8px;
+}
+#screen-schedule .pvz-calendar .emp-top,
+#screen-schedule .pvz-calendar .sums,
+#screen-schedule .pvz-calendar .employee-stats{
+  background:var(--panel);
+  border-left:1px solid var(--glass-border);
+  border-right:1px solid var(--glass-border);
+  padding-left:var(--emp-pad-x);
+  padding-right:var(--emp-pad-x);
+}
+#screen-schedule .pvz-calendar .emp-top{
+  border-top:1px solid var(--glass-border);
+  border-radius:14px 14px 0 0;
+  padding-top:var(--emp-pad-y);
+  box-shadow:inset 0 1px 0 var(--glass-highlight);
+}
+#screen-schedule .pvz-calendar .sums.split-sums{
+  margin-top:0;padding-top:6px;
+}
+#screen-schedule .pvz-calendar .strip{
+  background:var(--panel);
+  margin-top:0;padding-top:9px;
+}
+#screen-schedule .pvz-calendar .employee-stats{
+  border-bottom:1px solid var(--glass-border);
+  border-radius:0 0 14px 14px;
+  padding-bottom:var(--emp-pad-y);
+  background:linear-gradient(180deg,var(--panel),var(--panel2));
+  box-shadow:0 3px 4px var(--glass-bottom);
+}
+#screen-schedule .pvz-calendar .employee-stats[open]{
+  margin-top:0;padding-top:3px;
+}
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
@@ -1386,6 +1440,35 @@ function sumRange(e,d1,d2){let s=0;for(let d=d1;d<=d2;d++){const sh=state.shifts
 function sumUnpaidRange(e,d1,d2){let s=0;for(let d=d1;d<=d2;d++){const sh=state.shifts[key(e,view.y,view.m,d)];if(sh && !sh.paid)s+=daySum(sh);}return s;}
 function cntRange(e,d1,d2){let c=0;for(let d=d1;d<=d2;d++){if(isWorked(state.shifts[key(e,view.y,view.m,d)]))c++;}return c;}
 function cntUnpaidRange(e,d1,d2){let c=0;for(let d=d1;d<=d2;d++){const sh=state.shifts[key(e,view.y,view.m,d)];if(isWorked(sh) && !sh.paid)c++;}return c;}
+// Presentation-only indicators. Existing payment flags and amounts remain authoritative.
+function periodPayment(empId,first,last){
+  const amount=sumUnpaidRange(empId,first,last);
+  let allMarked=true,hasPositivePaid=false;
+  for(let d=first;d<=last;d++){
+    const sh=state.shifts[key(empId,view.y,view.m,d)];
+    if(!sh)continue;
+    if((isWorked(sh)||daySum(sh)!==0)&&!sh.paid)allMarked=false;
+    if(sh.paid&&daySum(sh)>0)hasPositivePaid=true;
+  }
+  const paid=allMarked&&hasPositivePaid&&Math.round(sumRange(empId,first,last)*100)>0&&Math.round(amount*100)===0;
+  return {amount,paid,label:paid?'✓ Выплачено':fmt(amount)+' ₽'};
+}
+function isOnDutyToday(empId,today=new Date()){
+  return view.y===today.getFullYear()&&view.m===today.getMonth()&&!!isWorked(state.shifts[key(empId,view.y,view.m,today.getDate())]);
+}
+function updateDutyAvatar(empEl,empId,today=new Date()){
+  const active=isOnDutyToday(empId,today),avatar=empEl.querySelector('.ename-wrap .av'),name=empEl.querySelector('.ename');
+  if(avatar){avatar.classList.toggle('on-duty',active);if(active)avatar.setAttribute('title','Сегодня на смене');else avatar.removeAttribute('title');}
+  if(name)name.setAttribute('aria-label',empName(empId)+(active?' · сегодня на смене':''));
+}
+function refreshDutyAvatars(){
+  if(document.hidden)return;
+  const today=new Date();
+  document.querySelectorAll('#screen-schedule .emp').forEach(empEl=>{
+    const name=empEl.querySelector('.ename');
+    if(name)updateDutyAvatar(empEl,name.dataset.emp,today);
+  });
+}
 const pvzKeys=()=>Object.keys(state.pvz);
 
 function getGistCfg(){
@@ -1639,13 +1722,20 @@ function updateEmpChips(empId){
   const dm=dim(view.y,view.m);
   const cnt=cntRange(empId,1,dm);
   const tot=sumRange(empId,1,dm);
-  const mid=sumUnpaidRange(empId,1,15);
-  const end=sumUnpaidRange(empId,16,dm);
-  const values={count:cnt,countMid:cntRange(empId,1,15),countEnd:cntRange(empId,16,dm),total:fmt(tot)+" ₽",advance:fmt(mid)+" ₽",salary:fmt(end)+" ₽"};
+  const mid=periodPayment(empId,1,15),end=periodPayment(empId,16,dm);
+  const values={count:cnt,countMid:cntRange(empId,1,15),countEnd:cntRange(empId,16,dm),total:fmt(tot)+" ₽",advance:mid.label,salary:end.label};
   for(const [metric,value] of Object.entries(values)){
     const chip=empEl.querySelector('[data-metric="'+metric+'"]');
     if(chip) chip.textContent=value;
   }
+  for(const [metric,period,label] of [['advance',mid,'аванса'],['salary',end,'зарплаты']]){
+    const button=empEl.querySelector('[data-metric="'+metric+'"]')?.closest('.sbp-trigger');
+    if(button){
+      button.classList.toggle('period-paid',period.paid);
+      button.title=period.paid?'Все смены периода отмечены оплаченными':'Перевод '+label+' по СБП';
+    }
+  }
+  updateDutyAvatar(empEl,empId);
   const detail=empEl.querySelector('.emp-detail');if(detail)detail.textContent=employeeDetail(empId);
 }
 
@@ -1730,10 +1820,11 @@ function daysHTML(e,dm){
   return h;
 }
 function empHTML(e,dm){
-  const cnt=cntRange(e.id,1,dm),tot=sumRange(e.id,1,dm),mid=sumUnpaidRange(e.id,1,15),end=sumUnpaidRange(e.id,16,dm);
+  const cnt=cntRange(e.id,1,dm),tot=sumRange(e.id,1,dm),mid=periodPayment(e.id,1,15),end=periodPayment(e.id,16,dm);
+  const onDuty=isOnDutyToday(e.id);
   return '<div class="emp">'
    +'<div class="emp-top"><div class="ename-wrap">'
-   +'<span class="av" aria-hidden="true">'+esc(initial(e.name))+'</span><button class="ename" data-emp="'+e.id+'" title="Контакты сотрудника">'+esc(e.name)+'</button></div>'
+   +'<span class="av'+(onDuty?' on-duty':'')+'" aria-hidden="true"'+(onDuty?' title="Сегодня на смене"':'')+'>'+esc(initial(e.name))+'</span><button class="ename" data-emp="'+e.id+'" aria-label="'+esc(e.name+(onDuty?' · сегодня на смене':''))+'" title="Контакты сотрудника">'+esc(e.name)+'</button></div>'
    +'<div class="tools"><button class="mini paid" data-act="pay-emp" data-emp="'+e.id+'">Оплата</button>'
    +'<details class="item-menu"><summary aria-label="Действия сотрудника">•••</summary><div class="menu-body">'
    +'<button class="menu-action" data-ui="emp-edit" data-emp="'+e.id+'">Изменить контакты</button>'
@@ -1744,8 +1835,8 @@ function empHTML(e,dm){
    +'<span class="chip shift-count"><span title="Смены с 1 по 15 число">1–15</span><b data-metric="countMid">'+cntRange(e.id,1,15)+'</b></span>'
    +'<span class="chip shift-count"><span title="Смены с 16 по '+dm+' число">16–'+dm+'</span><b data-metric="countEnd">'+cntRange(e.id,16,dm)+'</b></span>'
    +'<span class="chip"><span>Начислено</span><b class="c-b" data-metric="total">'+fmt(tot)+' ₽</b></span>'
-   +'<button type="button" class="chip sbp-trigger" data-act="sbp-open" data-emp="'+esc(e.id)+'" data-period="mid" title="Перевод аванса по СБП"><span>Аванс ↗</span><b class="c-a" data-metric="advance">'+fmt(mid)+' ₽</b></button>'
-   +'<button type="button" class="chip sbp-trigger" data-act="sbp-open" data-emp="'+esc(e.id)+'" data-period="end" title="Перевод зарплаты по СБП"><span>Зарплата ↗</span><b class="c-g" data-metric="salary">'+fmt(end)+' ₽</b></button></div>'
+   +'<button type="button" class="chip sbp-trigger'+(mid.paid?' period-paid':'')+'" data-act="sbp-open" data-emp="'+esc(e.id)+'" data-period="mid" title="'+(mid.paid?'Все смены периода отмечены оплаченными':'Перевод аванса по СБП')+'"><span>Аванс ↗</span><b class="c-a" data-metric="advance">'+mid.label+'</b></button>'
+   +'<button type="button" class="chip sbp-trigger'+(end.paid?' period-paid':'')+'" data-act="sbp-open" data-emp="'+esc(e.id)+'" data-period="end" title="'+(end.paid?'Все смены периода отмечены оплаченными':'Перевод зарплаты по СБП')+'"><span>Зарплата ↗</span><b class="c-g" data-metric="salary">'+end.label+'</b></button></div>'
    +'<div class="strip">'+daysHTML(e,dm)+'</div><details class="employee-stats"><summary>Статистика смен</summary><div class="emp-detail">'+esc(employeeDetail(e.id))+'</div></details></div>';
 }
 function pvzHTML(n,dm){
@@ -1769,8 +1860,8 @@ function panel(title,dateLbl,sub,d1,d2,cls){
   pvzKeys().forEach(n=>{
     let st=0,people='';
     state.emp.filter(e=>e.pvz===n).forEach(e=>{
-      const s=sumUnpaidRange(e.id,d1,d2);st+=s;
-      people+='<div class="prow"><span>'+esc(e.name)+'</span><button type="button" class="sbp-amount sbp-trigger" data-act="sbp-open" data-emp="'+esc(e.id)+'" data-period="'+cls+'" aria-label="Подготовить перевод: '+esc(e.name)+', '+fmt(s)+' ₽"><b>'+fmt(s)+' ₽ ↗</b></button><button type="button" class="mini paid" data-act="pay-emp" data-emp="'+e.id+'" aria-label="Отметить оплату: '+esc(e.name)+'">Оплата</button></div>';
+      const period=periodPayment(e.id,d1,d2);st+=period.amount;
+      people+='<div class="prow"><span>'+esc(e.name)+'</span><button type="button" class="sbp-amount sbp-trigger'+(period.paid?' period-paid':'')+'" data-act="sbp-open" data-emp="'+esc(e.id)+'" data-period="'+cls+'" aria-label="'+(period.paid?'Выплачено: '+esc(e.name):'Подготовить перевод: '+esc(e.name)+', '+period.label)+'"><b>'+period.label+(period.paid?'':' ↗')+'</b></button><button type="button" class="mini paid" data-act="pay-emp" data-emp="'+e.id+'" aria-label="Отметить оплату: '+esc(e.name)+'">Оплата</button></div>';
     });
     grand+=st;
     rows+='<section class="pay-group"><div class="psub"><span>'+esc(state.pvz[n])+'</span><b>'+fmt(st)+' ₽</b></div>'+(people||'<div class="empty-state">Нет сотрудников</div>')+'</section>';
@@ -2374,6 +2465,10 @@ initTheme();
 
 renderAll();
 initGist();
+// After midnight or reopening the app, refresh only the duty indicators.
+document.addEventListener('visibilitychange',refreshDutyAvatars);
+window.addEventListener('focus',refreshDutyAvatars);
+setInterval(refreshDutyAvatars,60000);
 
 
 </script>
