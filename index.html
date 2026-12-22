@@ -1040,41 +1040,46 @@ body{background:var(--page-glow),var(--bg);background-attachment:fixed}
 }
 #screen-payments .sbp-trigger.period-paid b{color:var(--green)!important}
 
-/* Rounded visible card edges, even when the shared calendar is scrolled.
-   Paint only the actual non-overlapping rows; no sticky decorative overlay,
-   backdrop filters, clipping or per-frame JS on the calendar. */
+/* Seamless card surfaces: one real, sticky header contains both the
+   employee name/controls and their totals. The scrollable dates and
+   sticky footer use the very same opaque surface, without layered
+   borders or decorative overlays. Internal spacing protects shadows. */
 #screen-schedule .pvz-calendar .emp{
   background:none;box-shadow:none;border:0;border-radius:0;row-gap:0;
+  grid-template-rows:auto auto auto;
   margin-bottom:8px;
 }
-#screen-schedule .pvz-calendar .emp-top,
-#screen-schedule .pvz-calendar .sums,
-#screen-schedule .pvz-calendar .employee-stats{
+#screen-schedule .pvz-calendar .emp-summary{
+  grid-column:1;grid-row:1;
+  position:sticky;left:0;justify-self:start;
+  width:var(--calendar-width);max-width:100%;min-width:0;z-index:2;
   background:var(--panel);
-  border-left:1px solid var(--glass-border);
-  border-right:1px solid var(--glass-border);
-  padding-left:var(--emp-pad-x);
-  padding-right:var(--emp-pad-x);
-}
-#screen-schedule .pvz-calendar .emp-top{
-  border-top:1px solid var(--glass-border);
   border-radius:14px 14px 0 0;
-  padding-top:var(--emp-pad-y);
-  box-shadow:inset 0 1px 0 var(--glass-highlight);
+  padding-bottom:8px;
 }
-#screen-schedule .pvz-calendar .sums.split-sums{
-  margin-top:0;padding-top:6px;
+#screen-schedule .pvz-calendar .emp-summary .emp-top,
+#screen-schedule .pvz-calendar .emp-summary .sums{
+  position:static;left:auto;z-index:auto;
+  width:100%;max-width:100%;min-width:0;
+  background:none;box-shadow:none;border:0;border-radius:0;
+  padding-left:calc(var(--emp-pad-x) + 1px);
+  padding-right:calc(var(--emp-pad-x) + 1px);
+}
+#screen-schedule .pvz-calendar .emp-summary .emp-top{
+  padding-top:calc(var(--emp-pad-y) + 1px);
+}
+#screen-schedule .pvz-calendar .emp-summary .sums.split-sums{
+  margin-top:7px;padding-top:0;
 }
 #screen-schedule .pvz-calendar .strip{
-  background:var(--panel);
-  margin-top:0;padding-top:9px;
+  grid-row:2;background:var(--panel);
+  margin-top:0;padding-top:4px;padding-bottom:8px;
 }
 #screen-schedule .pvz-calendar .employee-stats{
-  border-bottom:1px solid var(--glass-border);
-  border-radius:0 0 14px 14px;
-  padding-bottom:var(--emp-pad-y);
-  background:linear-gradient(180deg,var(--panel),var(--panel2));
-  box-shadow:0 3px 4px var(--glass-bottom);
+  grid-row:3;background:var(--panel);
+  border:0;border-radius:0 0 14px 14px;
+  padding-bottom:calc(var(--emp-pad-y) + 1px);
+  box-shadow:0 4px 6px -4px var(--glass-bottom);
 }
 #screen-schedule .pvz-calendar .employee-stats[open]{
   margin-top:0;padding-top:3px;
@@ -1822,7 +1827,7 @@ function daysHTML(e,dm){
 function empHTML(e,dm){
   const cnt=cntRange(e.id,1,dm),tot=sumRange(e.id,1,dm),mid=periodPayment(e.id,1,15),end=periodPayment(e.id,16,dm);
   const onDuty=isOnDutyToday(e.id);
-  return '<div class="emp">'
+  return '<div class="emp"><div class="emp-summary">'
    +'<div class="emp-top"><div class="ename-wrap">'
    +'<span class="av'+(onDuty?' on-duty':'')+'" aria-hidden="true"'+(onDuty?' title="Сегодня на смене"':'')+'>'+esc(initial(e.name))+'</span><button class="ename" data-emp="'+e.id+'" aria-label="'+esc(e.name+(onDuty?' · сегодня на смене':''))+'" title="Контакты сотрудника">'+esc(e.name)+'</button></div>'
    +'<div class="tools"><button class="mini paid" data-act="pay-emp" data-emp="'+e.id+'">Оплата</button>'
@@ -1836,7 +1841,7 @@ function empHTML(e,dm){
    +'<span class="chip shift-count"><span title="Смены с 16 по '+dm+' число">16–'+dm+'</span><b data-metric="countEnd">'+cntRange(e.id,16,dm)+'</b></span>'
    +'<span class="chip"><span>Начислено</span><b class="c-b" data-metric="total">'+fmt(tot)+' ₽</b></span>'
    +'<button type="button" class="chip sbp-trigger'+(mid.paid?' period-paid':'')+'" data-act="sbp-open" data-emp="'+esc(e.id)+'" data-period="mid" title="'+(mid.paid?'Все смены периода отмечены оплаченными':'Перевод аванса по СБП')+'"><span>Аванс ↗</span><b class="c-a" data-metric="advance">'+mid.label+'</b></button>'
-   +'<button type="button" class="chip sbp-trigger'+(end.paid?' period-paid':'')+'" data-act="sbp-open" data-emp="'+esc(e.id)+'" data-period="end" title="'+(end.paid?'Все смены периода отмечены оплаченными':'Перевод зарплаты по СБП')+'"><span>Зарплата ↗</span><b class="c-g" data-metric="salary">'+end.label+'</b></button></div>'
+   +'<button type="button" class="chip sbp-trigger'+(end.paid?' period-paid':'')+'" data-act="sbp-open" data-emp="'+esc(e.id)+'" data-period="end" title="'+(end.paid?'Все смены периода отмечены оплаченными':'Перевод зарплаты по СБП')+'"><span>Зарплата ↗</span><b class="c-g" data-metric="salary">'+end.label+'</b></button></div></div>'
    +'<div class="strip">'+daysHTML(e,dm)+'</div><details class="employee-stats"><summary>Статистика смен</summary><div class="emp-detail">'+esc(employeeDetail(e.id))+'</div></details></div>';
 }
 function pvzHTML(n,dm){
