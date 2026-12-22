@@ -989,6 +989,42 @@ body{background:var(--page-glow),var(--bg);background-attachment:fixed}
 @media (hover:none),(pointer:coarse){
   :root #screen-schedule .pvz-calendar .cell{transform:none;transition:none;animation:none}
 }
+
+/* Same three header rows for every pickup point, regardless of its name.
+   The statistics panel may expand to a separate, full-width row. */
+#screen-schedule .pvz-head{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) max-content;
+  align-items:center;
+}
+#screen-schedule .pvz-head > h2{
+  grid-column:1;grid-row:1;display:block;min-width:0;
+  overflow-wrap:anywhere;
+}
+#screen-schedule .pvz-head > .pvz-tools{
+  grid-column:2;grid-row:1;justify-self:end;margin-left:0;
+}
+#screen-schedule .pvz-head > .pvz-total{
+  grid-column:1;grid-row:2;justify-self:start;min-width:0;max-width:100%;
+}
+#screen-schedule .pvz-head > .pvz-stats{
+  grid-column:2;grid-row:2;justify-self:end;
+}
+#screen-schedule .pvz-head > .pvz-stats[open]{
+  grid-column:1/-1;grid-row:3;justify-self:stretch;
+}
+#screen-schedule .pvz-head:has(> .pvz-stats[open]) > .pvz-total{
+  grid-column:1/-1;
+}
+#screen-schedule .pvz-head > .date-tools{
+  grid-column:1/-1;grid-row:3;min-width:0;
+}
+#screen-schedule .pvz-head > .pvz-stats[open] + .date-tools{
+  grid-row:4;
+}
+@media(max-width:350px){
+  #screen-schedule .pvz-head > h2{font-size:clamp(13px,4.4vw,16px)}
+}
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
