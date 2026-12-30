@@ -1084,6 +1084,30 @@ body{background:var(--page-glow),var(--bg);background-attachment:fixed}
 #screen-schedule .pvz-calendar .employee-stats[open]{
   margin-top:0;padding-top:3px;
 }
+
+/* Schedule sheet: native controls, no prompts or soft keyboard. */
+#schedule-fill .schedule-sheet{max-width:440px;padding:18px;max-height:calc(100dvh - 28px);overflow-y:auto;overscroll-behavior:contain}
+#schedule-fill .schedule-group{margin:12px 0 0;padding:0;border:0;min-width:0}
+#schedule-fill .schedule-group legend,#schedule-fill .schedule-label{font-size:12px;color:var(--mut);font-weight:700;margin-bottom:7px;display:block}
+#schedule-fill .schedule-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#schedule-fill .schedule-choice{display:flex;align-items:center;gap:8px;min-height:44px;padding:9px 10px;border:1px solid var(--glass-border);border-radius:13px;background:var(--glass-neutral);cursor:pointer;font-size:13px;line-height:1.28;min-width:0}
+#schedule-fill .schedule-choice:has(input:checked){background:var(--glass-blue-soft);border-color:var(--glass-blue-border)}
+#schedule-fill .schedule-choice input{appearance:none;-webkit-appearance:none;display:grid;place-content:center;background:var(--panel2);border:1.5px solid var(--mut);width:20px;height:20px;flex:none;margin:0;border-radius:6px;cursor:pointer}
+#schedule-fill .schedule-choice input:checked{background:#356be5;border-color:#356be5}
+#schedule-fill .schedule-choice input:checked:after{content:"";width:6px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+#schedule-fill .schedule-choice input:focus-visible,#schedule-fill select:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+#schedule-fill .schedule-choice input:disabled{opacity:.55}
+#schedule-fill .schedule-choice b{display:block;font-size:15px}
+#schedule-fill .schedule-choice small{display:block;color:var(--mut);font-size:11px;margin-top:3px}
+#schedule-fill .schedule-current{margin-top:7px}
+#schedule-fill .schedule-select{min-height:44px;margin:0 0 8px;padding:8px 10px;font-size:16px}
+#schedule-fill .schedule-pair{margin:10px 0 7px}
+#schedule-fill [hidden]{display:none!important}
+#schedule-fill .schedule-summary{margin:11px 0 12px;padding:11px 12px;border:1px solid var(--glass-border);border-radius:14px;background:var(--glass-neutral);font-size:13px;line-height:1.5;overflow-wrap:anywhere;white-space:pre-line}
+#schedule-fill .schedule-summary[data-conflict="true"]{border-color:var(--yellow)}
+#schedule-fill .schedule-actions{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:8px}
+#schedule-fill .schedule-actions button:disabled{opacity:.5;cursor:default}
+@media(max-width:740px){#schedule-fill .schedule-sheet{width:100%;padding:16px;max-height:calc(100dvh - 24px - env(safe-area-inset-bottom))}}
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
@@ -1302,6 +1326,28 @@ body{background:var(--page-glow),var(--bg);background-attachment:fixed}
     <details class="sbp-help" id="sbp-help"><summary>Настроить открытие приложения на iPhone</summary><p>Один раз создай в «Командах» команду с названием <b>Табель Ozon</b> и двумя действиями: «Скопировать в буфер обмена» (входные данные команды), затем «Открыть приложение» (выбери Ozon Банк). При запуске телефон скопируется, а банк откроется.</p></details>
     <p class="sbp-note">В банке вставь телефон, выбери указанный банк и введи сумму. Проверь получателя и подтверди перевод. Табель не списывает деньги и не отмечает оплату автоматически.</p>
     <button type="button" class="btn ghost sbp-mark" id="sbp-mark" data-act="pay-emp">Отметить оплаченные смены</button>
+  </div>
+</div>
+
+
+<div id="schedule-fill" class="ov" role="dialog" aria-modal="true" aria-labelledby="schedule-title">
+  <div class="modal schedule-sheet">
+    <div class="m-top"><div class="m-id-txt"><b id="schedule-title">График смен</b><span id="schedule-person"></span></div><button type="button" class="mini" data-act="schedule-close" aria-label="Закрыть">✕</button></div>
+    <fieldset class="schedule-group"><legend>График</legend><div class="schedule-grid">
+      <label class="schedule-choice"><input type="radio" name="schedule-cycle" value="2" checked><span><b>2 / 2</b><small>2 работы · 2 отдыха</small></span></label>
+      <label class="schedule-choice"><input type="radio" name="schedule-cycle" value="3"><span><b>3 / 3</b><small>3 работы · 3 отдыха</small></span></label>
+    </div><label class="schedule-choice schedule-current" id="schedule-current-choice"><input type="radio" name="schedule-cycle" value="existing"><span><b>По текущим сменам</b><small>Заполнить выходные первого сотрудника</small></span></label></fieldset>
+    <fieldset class="schedule-group"><legend>Начало и период</legend><div class="schedule-grid">
+      <div><label for="schedule-start" class="schedule-label">С какого числа</label><select class="fld schedule-select" id="schedule-start"></select></div>
+      <div><label for="schedule-end" class="schedule-label">Заполнить до</label><select class="fld schedule-select" id="schedule-end"><option value="month">Конца месяца</option><option value="year">Конца года</option></select></div>
+    </div><div class="schedule-grid" id="schedule-phase">
+      <label class="schedule-choice"><input type="radio" name="schedule-phase" value="work" checked><span>Первый день рабочий</span></label>
+      <label class="schedule-choice"><input type="radio" name="schedule-phase" value="rest"><span>Первый день выходной</span></label>
+    </div></fieldset>
+    <label class="schedule-choice schedule-pair"><input type="checkbox" id="schedule-pair"><span><b>Заполнить смены второго</b><small>Работает в выходные первого</small></span></label>
+    <div id="schedule-partner-row" hidden><label class="schedule-label" for="schedule-partner">Второй сотрудник этого ПВЗ</label><select class="fld schedule-select" id="schedule-partner"></select></div>
+    <div class="schedule-summary" id="schedule-preview" role="status" aria-live="polite"></div>
+    <div class="schedule-actions"><button type="button" class="btn ghost" data-act="schedule-close">Отмена</button><button type="button" class="btn primary" data-act="schedule-apply" id="schedule-apply">Заполнить</button></div>
   </div>
 </div>
 
@@ -1833,7 +1879,7 @@ function empHTML(e,dm){
    +'<div class="tools"><button class="mini paid" data-act="pay-emp" data-emp="'+e.id+'">Оплата</button>'
    +'<details class="item-menu"><summary aria-label="Действия сотрудника">•••</summary><div class="menu-body">'
    +'<button class="menu-action" data-ui="emp-edit" data-emp="'+e.id+'">Изменить контакты</button>'
-   +'<button class="menu-action" data-act="fill" data-emp="'+e.id+'">Заполнить график 2/2 или 3/3</button>'
+   +'<button class="menu-action" data-act="fill" data-emp="'+e.id+'">Заполнить график смен</button>'
    +'<button class="menu-action danger" data-act="clearemp" data-emp="'+e.id+'">Очистить месяц</button>'
    +'<button class="menu-action danger" data-act="del-emp" data-emp="'+e.id+'">Удалить сотрудника</button></div></details></div></div>'
    +'<div class="sums split-sums"><span class="chip shift-count"><span>Смены</span><b data-metric="count">'+cnt+'</b></span>'
@@ -2126,6 +2172,114 @@ document.addEventListener('change',e=>{
   }
 });
 
+
+// Generate a preview without touching saved data. Keep existing rates on retained days;
+// paid shifts, deductions, notes and substitutions are never removed by bulk scheduling.
+let scheduleDraft=null;
+function scheduleProtected(sh){return !!(sh&&(sh.paid||sh.p||sh.n||sh.sub||sh.sn||sh.snn));}
+function makeScheduleShift(rate){return {b:rate,p:0,n:'',sub:0,paid:0,sn:0,snn:''};}
+function buildSchedulePlan(data,opts){
+  const first=data.emp.find(e=>e.id===opts.emp),second=opts.partner?data.emp.find(e=>e.id===opts.partner):null;
+  if(!first||opts.partner&&(!second||first.id===second.id||first.pvz!==second.pvz))throw Error('Сотрудники изменились. Открой график заново.');
+  if(![2,3,'existing'].includes(opts.cycle)||!Number.isInteger(opts.y)||!Number.isInteger(opts.m)||opts.m<0||opts.m>11||!Number.isInteger(opts.start)||opts.start<1||opts.start>dim(opts.y,opts.m)||!['month','year'].includes(opts.end)||!['work','rest'].includes(opts.phase))throw Error('Проверь параметры графика.');
+  if(opts.cycle==='existing'&&!second)throw Error('Выбери второго сотрудника.');
+  if(!Number.isFinite(data.rate)||data.rate<=0)throw Error('Укажи ставку смены в настройках.');
+  const patches=[],counts=[0,0],added=[0,0],removed=[0,0],skipped=[],ids=second?[first.id,second.id]:[first.id];
+  let offset=0;
+  for(let m=opts.m;m<=(opts.end==='year'?11:opts.m);m++){
+    for(let d=m===opts.m?opts.start:1;d<=dim(opts.y,m);d++,offset++){
+      const ks=ids.map(id=>key(id,opts.y,m,d));
+      const actual=ks.map(k=>data.shifts[k]);
+      const firstWorks=opts.cycle==='existing'?!!isWorked(actual[0]):((offset+(opts.phase==='rest'?opts.cycle:0))%(opts.cycle*2))<opts.cycle;
+      const desired=second?[firstWorks,!firstWorks]:[firstWorks];
+      const past=!!opts.today&&new Date(opts.y,m,d)<new Date(opts.today.y,opts.today.m,opts.today.d);
+      const protectedDay=actual.some((sh,i)=>
+        !(opts.cycle==='existing'&&i===0)&&
+        // Do not change protected records, or delete historical work records.
+        ((!desired[i]&&!!sh&&(scheduleProtected(sh)||past))||
+          (desired[i]&&!isWorked(sh)&&scheduleProtected(sh)))
+      );
+      if(protectedDay){
+        skipped.push(pad(d)+'.'+pad(m+1));
+        actual.forEach((sh,i)=>{if(isWorked(sh))counts[i]++;});
+        continue;
+      }
+      ids.forEach((id,i)=>{
+        if(desired[i])counts[i]++;
+        if(opts.cycle==='existing'&&i===0)return;
+        if(desired[i]&&!isWorked(actual[i])){
+          patches.push({k:ks[i],value:makeScheduleShift(data.rate)});added[i]++;
+        }else if(!desired[i]&&actual[i]){
+          patches.push({k:ks[i],value:null});removed[i]++;
+        }
+      });
+    }
+  }
+  return {patches,counts,added,removed,skipped,first,second,days:offset};
+}
+function scheduleOptions(){
+  if(!scheduleDraft)throw Error('Открой график заново.');
+  const cycle=$('#schedule-fill input[name="schedule-cycle"]:checked').value,today=new Date();
+  return {...scheduleDraft,cycle:cycle==='existing'?'existing':Number(cycle),
+    start:Number($('#schedule-start').value),end:$('#schedule-end').value,
+    phase:$('#schedule-fill input[name="schedule-phase"]:checked').value,
+    partner:$('#schedule-pair').checked?($('#schedule-partner').value||'__choose_partner__'):null,
+    today:{y:today.getFullYear(),m:today.getMonth(),d:today.getDate()}};
+}
+function refreshSchedulePreview(){
+  const existing=$('#schedule-fill input[name="schedule-cycle"]:checked').value==='existing',check=$('#schedule-pair');
+  if(existing&&!check.disabled)check.checked=true;
+  $('#schedule-phase').hidden=existing;
+  $('#schedule-partner-row').hidden=!check.checked;
+  const preview=$('#schedule-preview'),apply=$('#schedule-apply');
+  try{
+    const opts=scheduleOptions(),plan=buildSchedulePlan(state,opts),lastMonth=opts.end==='year'?11:opts.m;
+    const period=pad(opts.start)+'.'+pad(opts.m+1)+'–'+dim(opts.y,lastMonth)+'.'+pad(lastMonth+1)+'.'+opts.y;
+    let msg=period+' · '+plan.days+' дн.\n'+plan.first.name+': '+plan.counts[0]+' смен';
+    if(plan.second)msg+='\n'+plan.second.name+': '+plan.counts[1]+' смен';
+    msg+='\nДобавить: '+plan.added.reduce((a,b)=>a+b,0)+' · убрать: '+plan.removed.reduce((a,b)=>a+b,0);
+    if(plan.skipped.length)msg+='\nПропущено конфликтных дней: '+plan.skipped.length+' ('+plan.skipped.slice(0,5).join(', ')+(plan.skipped.length>5?'…':'')+'). Оплаты, штрафы, подмены, заметки и прошлые смены сохранены.';
+    else msg+='\nОплаты, штрафы, подмены и заметки сохраняются.';
+    preview.textContent=msg;preview.dataset.conflict=String(!!plan.skipped.length);apply.disabled=!plan.patches.length;
+  }catch(e){preview.textContent=e.message;preview.dataset.conflict='true';apply.disabled=true;}
+}
+function openScheduleFill(emp){
+  const first=empById(emp);if(!first)return;
+  scheduleDraft={emp,y:view.y,m:view.m};
+  const others=state.emp.filter(e=>e.pvz===first.pvz&&e.id!==first.id),now=new Date();
+  $('#schedule-person').textContent=first.name+' · '+state.pvz[first.pvz]+' · '+MONTHS[view.m]+' '+view.y;
+  $('#schedule-start').replaceChildren(...Array.from({length:dim(view.y,view.m)},(_,i)=>new Option((i+1)+' '+MG[view.m],String(i+1))));
+  $('#schedule-start').value=String(view.y===now.getFullYear()&&view.m===now.getMonth()?now.getDate():1);
+  $('#schedule-end').value='month';
+  $('#schedule-fill input[name="schedule-cycle"][value="2"]').checked=true;
+  $('#schedule-fill input[name="schedule-phase"][value="work"]').checked=true;
+  const check=$('#schedule-pair'),select=$('#schedule-partner');
+  select.replaceChildren(...(others.length>1?[new Option('Выбрать сотрудника','')]:[]),...others.map(e=>new Option(e.name,e.id)));
+  check.disabled=!others.length;check.checked=others.length===1;
+  $('#schedule-current-choice').hidden=!others.length;
+  $('#schedule-fill').classList.add('open');document.body.classList.add('lock');
+  refreshSchedulePreview();
+}
+function closeScheduleFill(){$('#schedule-fill').classList.remove('open');scheduleDraft=null;syncLock();}
+function applyScheduleFill(){
+  if(!scheduleDraft)return;
+  try{
+    const plan=buildSchedulePlan(state,scheduleOptions());
+    if(!plan.patches.length){refreshSchedulePreview();return;}
+    // One state update / one persisted snapshot for the whole pair.
+    const next={...state.shifts};
+    for(const p of plan.patches){if(p.value===null)delete next[p.k];else next[p.k]=p.value;}
+    state.shifts=next;persist();closeScheduleFill();renderAll();
+    toast('График готов ✔'+(plan.skipped.length?' · пропущено дней: '+plan.skipped.length:''));
+  }catch(e){toast(e.message);refreshSchedulePreview();}
+}
+$('#schedule-fill').addEventListener('change',e=>{
+  if(e.target.id==='schedule-pair'&&!e.target.checked&&$('#schedule-fill input[name="schedule-cycle"]:checked').value==='existing'){
+    $('#schedule-fill input[name="schedule-cycle"][value="2"]').checked=true;
+  }
+  refreshSchedulePreview();
+});
+
 document.addEventListener('click',e=>{
   const el=e.target.closest('[data-act]');if(!el)return;
   const a=el.dataset.act;firePending();
@@ -2331,50 +2485,9 @@ document.addEventListener('click',e=>{
   else if(a==='addpvz'){const n=prompt('Название нового ПВЗ:','ПВЗ №'+(pvzKeys().length+1));if(n&&n.trim()){
     state.pvz['p'+Date.now()]=n.trim();
     persist();renderAll();toast('ПВЗ добавлен ✔');}}
-  else if(a==='fill'){
-    const e=empById(el.dataset.emp);
-    const dm=dim(view.y,view.m);
-    const type=prompt('Выбери график:\n2 - 2/2 (2 рабочих, 2 выходных)\n3 - 3/3 (3 рабочих, 3 выходных)','2');
-    if(!type) return;
-    const cycleType=parseInt(type);
-    if(cycleType!==2 && cycleType!==3){toast('Неверный тип!');return;}
-    const startDay=prompt('С какого дня начать график? (1-'+dm+')','1');
-    if(!startDay)return;
-    const start=parseInt(startDay);
-    if(isNaN(start)||start<1||start>dm){toast('Неверный день!');return;}
-    const currentYear=view.y;
-    if(!confirm(`Раскидать для «${e.name}» график ${cycleType}/${cycleType} с ${start} числа до конца ${currentYear} года?`))return;
-    for(let y=currentYear;y<=currentYear;y++){
-      const startM=(y===currentYear)?view.m:0;
-      const endM=11;
-      for(let m=startM;m<=endM;m++){
-        const daysInMonth=dim(y,m);
-        const startD=(y===currentYear && m===view.m)?start:1;
-        for(let d=startD;d<=daysInMonth;d++){
-          const k=key(e.id,y,m,d);
-          delete state.shifts[k];
-        }
-      }
-    }
-    let dayCounter=0;
-    for(let y=currentYear;y<=currentYear;y++){
-      const startM=(y===currentYear)?view.m:0;
-      const endM=11;
-      for(let m=startM;m<=endM;m++){
-        const daysInMonth=dim(y,m);
-        const startD=(y===currentYear && m===view.m)?start:1;
-        for(let d=startD;d<=daysInMonth;d++){
-          const k=key(e.id,y,m,d);
-          if(dayCounter<cycleType){
-            state.shifts[k]={b:state.rate,p:0,n:'',sub:0,paid:0,sn:0,snn:''};
-          }
-          dayCounter++;
-          if(dayCounter>=cycleType*2) dayCounter=0;
-        }
-      }
-    }
-    persist();renderAll();toast(`График ${cycleType}/${cycleType} до конца года готов ✔`);
-  }
+  else if(a==='fill')openScheduleFill(el.dataset.emp);
+  else if(a==='schedule-close')closeScheduleFill();
+  else if(a==='schedule-apply')applyScheduleFill();
   else if(a==='clearemp'){const e=empById(el.dataset.emp);if(!confirm('Стереть ВСЕ смены «'+e.name+'» за '+MONTHS[view.m]+'?'))return;
     const dm=dim(view.y,view.m);for(let d=1;d<=dm;d++)delete state.shifts[key(e.id,view.y,view.m,d)];
     persist();renderAll();toast('Месяц очищен');}
@@ -2387,12 +2500,12 @@ $('#ee-phone').addEventListener('blur',e=>{const p=normalizePhone(e.target.value
 $('#rate').addEventListener('input',e=>{const v=parseNum(e.target.value);if(v!==null&&v>0){state.rate=v;persist();}});
 $('#p-amount').addEventListener('input',updatePenPrev);
 $('#p-sub-amount').addEventListener('input',updatePenPrev);
-['overlay','penalty','emp-info','emp-edit','cloud-setup','pay-modal','sbp-modal'].forEach(id=>{
+['overlay','penalty','emp-info','emp-edit','cloud-setup','pay-modal','sbp-modal','schedule-fill'].forEach(id=>{
   const ov=$('#'+id);let backdropPressed=false;
   ov.addEventListener('pointerdown',e=>{backdropPressed=e.target===ov;});
-  ov.addEventListener('click',e=>{if(backdropPressed&&e.target===ov){if(id==='sbp-modal')closeSbp();else{ov.classList.remove('open');syncLock();}}backdropPressed=false;});
+  ov.addEventListener('click',e=>{if(backdropPressed&&e.target===ov){if(id==='sbp-modal')closeSbp();else if(id==='schedule-fill')closeScheduleFill();else{ov.classList.remove('open');syncLock();}}backdropPressed=false;});
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeM();closePen();closeEmpInfo();closeEmpEdit();closeCloudSetup();closeSbp();$('#pay-modal').classList.remove('open');syncLock();}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeM();closePen();closeEmpInfo();closeEmpEdit();closeCloudSetup();closeSbp();closeScheduleFill();$('#pay-modal').classList.remove('open');syncLock();}});
 $('#imp').addEventListener('change',e=>{
   const f=e.target.files[0];if(!f)return;const r=new FileReader();
   r.onload=()=>{try{const s=JSON.parse(r.result);if(!s.emp||!s.pvz||!s.shifts)throw 0;
